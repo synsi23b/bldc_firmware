@@ -28,9 +28,21 @@ public:
   void run()
   {
     int i = 0;
+    syn::Gpio green('f', 1);
+    syn::Gpio red('g', 10);
+
+    green.mode(syn::Gpio::Mode::out_open_drain);
+    red.mode(syn::Gpio::Mode::out_open_drain);
     while (1)
     {
-      _Write("HPTask %d\n", i++);
+      //_Write("HPTask %d\n", i++);
+      ++i;
+      if(i == 20)
+      {
+        i = 0;
+        green.toggle();
+        red.toggle();
+      }
       sleep(50);
     }
   }
@@ -51,7 +63,7 @@ public:
     int i = 0;
     while (1)
     {
-      _Write("LPTask %d\n", i++);
+      //_Write("LPTask %d\n", i++);
       sleep(100);
     }
   }
@@ -68,6 +80,7 @@ int main(void)
   syn::System::init();
   // also start the usb-synrpc handler
   //packethandler.start();
+  syn::Gpio::enable_gpio_osc_out();
 
   hptask.start();
   lptask.start();
