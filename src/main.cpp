@@ -3,11 +3,13 @@
 // uncomment when using usb-synrpc
 //#include "synrpc_usbcon.h"
 //syn::UsbRpc::Handler packethandler;
+#include <zd24c08a/zd24c08a.hpp>
 
 #include <stdio.h>
 
 
 syn::Mutex mut;
+Zetta8k eeprom;
 
 
 static void _Write(char const *s, int i)
@@ -17,11 +19,58 @@ static void _Write(char const *s, int i)
   mut.unlock();
 }
 
+static void printf_eeprom(uint16_t addr, uint32_t val, bool succ, bool r_nw)
+{
+  mut.lock();
+  if(r_nw)
+    printf("Read %d: %d %x\n", addr, succ, val);
+  else
+    printf("Write %d: %d %x\n", addr, succ, val);
+  mut.unlock();
+}
+
+static void test_eeprom()
+{
+  uint32_t value;
+  bool success;
+
+  success = eeprom.read(0, value);
+  printf_eeprom(0, value, success, true);
+
+  value = 0xFFAA9955;
+  success = eeprom.write(4, value);
+  printf_eeprom(4, value, success, false);
+  syn::Thread::sleep(3);
+
+  success = eeprom.read(4, value);
+  printf_eeprom(4, value, success, true);
+
+  success = eeprom.read(2, value);
+  printf_eeprom(2, value, success, true);
+
+
+  value = 0xDEADBEEF;
+  success = eeprom.write(12, value);
+  printf_eeprom(12, value, success, false);
+  syn::Thread::sleep(3);
+
+  value = 0xDEADBEEF;
+  success = eeprom.write(1020, value);
+  printf_eeprom(1020, value, success, false);
+  syn::Thread::sleep(3);
+
+  success = eeprom.read(14, value);
+  printf_eeprom(14, value, success, true);
+
+  success = eeprom.read(16, value);
+  printf_eeprom(16, value, success, true);
+}
+
 
 class HPTask : public syn::Thread
 {
 public:
-  HPTask() : syn::Thread("HP_Task", 100, 256, stack)
+  HPTask() : syn::Thread("HP_Task", 100, 512, stack)
   {
   }
 
@@ -31,8 +80,19 @@ public:
     syn::Gpio green('f', 1);
     syn::Gpio red('g', 10);
 
+    //syn::Gpio a8('a', 8);
+    //syn::Gpio a9('a', 9);
+
+
+    //a8.mode(syn::Gpio::Mode::out_open_drain);
+    //a9.mode(syn::Gpio::Mode::out_open_drain);
+
+    //a8.set();
+    //a9.clear();
+
     green.mode(syn::Gpio::Mode::out_open_drain);
     red.mode(syn::Gpio::Mode::out_open_drain);
+    eeprom.init(2, true);
     while (1)
     {
       //_Write("HPTask %d\n", i++);
@@ -42,12 +102,16 @@ public:
         i = 0;
         green.toggle();
         red.toggle();
+        //a8.toggle();
+        //a9.toggle();
+        
+        test_eeprom();
       }
       sleep(50);
     }
   }
 
-  uint32_t stack[256];
+  uint32_t stack[512];
 };
 
 
