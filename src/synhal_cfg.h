@@ -13,7 +13,7 @@
 #define SYN_ENABLE_UART_1     0
 #define SYN_ENABLE_UART_2     0
 #define SYN_ENABLE_UART_3     0
-#define SYN_ENABLE_SPI_1      0
+#define SYN_ENABLE_SPI_1      1
 #define SYN_ENABLE_SPI_2      0
 #define SYN_ENABLE_USBRPC     0
 #define SYN_ENABLE_EEPROM     0

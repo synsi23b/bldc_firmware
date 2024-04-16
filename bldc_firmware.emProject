@@ -75,6 +75,7 @@
       <configuration Name="Debug" gcc_optimization_level="Level 2 balanced" />
     </folder>
     <folder Name="drivers">
+      <file file_name="stmbase/drivers/as5048/as5048.h" />
       <file file_name="stmbase/drivers/zd24c08a/zd24c08a.hpp" />
     </folder>
     <folder Name="src" exclude="" filter="" path="src" recurse="No" />

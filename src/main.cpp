@@ -4,12 +4,14 @@
 //#include "synrpc_usbcon.h"
 //syn::UsbRpc::Handler packethandler;
 #include <zd24c08a/zd24c08a.hpp>
+#include <as5048/as5048.h>
 
 #include <stdio.h>
 
 
 syn::Mutex mut;
 Zetta8k eeprom;
+AS5048 angle_sens;
 
 
 static void _Write(char const *s, int i)
@@ -80,6 +82,8 @@ public:
     syn::Gpio green('f', 1);
     syn::Gpio red('g', 10);
 
+    angle_sens.init(1);
+
     //syn::Gpio a8('a', 8);
     //syn::Gpio a9('a', 9);
 
@@ -92,7 +96,7 @@ public:
 
     green.mode(syn::Gpio::Mode::out_open_drain);
     red.mode(syn::Gpio::Mode::out_open_drain);
-    eeprom.init(2, true);
+    //eeprom.init(2, true);
     while (1)
     {
       //_Write("HPTask %d\n", i++);
@@ -105,7 +109,9 @@ public:
         //a8.toggle();
         //a9.toggle();
         
-        test_eeprom();
+        //test_eeprom();
+        angle_sens.update();
+        printf("%d  -  %d  - %x\n", angle_sens.angle(), angle_sens.magnet_ok(), angle_sens.status());
       }
       sleep(50);
     }
