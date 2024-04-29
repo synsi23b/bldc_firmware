@@ -1,17 +1,16 @@
 #include <synhal.h>
+#include <stdio.h>
+
+#include "motorcontrol.h"
 
 // uncomment when using usb-synrpc
 //#include "synrpc_usbcon.h"
 //syn::UsbRpc::Handler packethandler;
 #include <zd24c08a/zd24c08a.hpp>
-#include <as5048/as5048.h>
-
-#include <stdio.h>
-
 
 syn::Mutex mut;
 Zetta8k eeprom;
-AS5048 angle_sens;
+MotorTask mot_task;
 
 
 static void _Write(char const *s, int i)
@@ -82,7 +81,7 @@ public:
     syn::Gpio green('f', 1);
     syn::Gpio red('g', 10);
 
-    angle_sens.init(1);
+    //angle_sens.init(1);
 
     //syn::Gpio a8('a', 8);
     //syn::Gpio a9('a', 9);
@@ -97,21 +96,32 @@ public:
     green.mode(syn::Gpio::Mode::out_open_drain);
     red.mode(syn::Gpio::Mode::out_open_drain);
     //eeprom.init(2, true);
+    float target = 0.0f;
     while (1)
     {
       //_Write("HPTask %d\n", i++);
       ++i;
-      if(i == 20)
+      if(i == 40)
       {
         i = 0;
         green.toggle();
         red.toggle();
         //a8.toggle();
         //a9.toggle();
-        
+        if(target > 0.0f)
+        {
+          target = 0.0f;
+        }
+        else
+        {
+          target = 2.0f;
+        }
+
+        mot_task.set_target(target);
+        //printf("T %d\n", int(target));
         //test_eeprom();
-        angle_sens.update();
-        printf("%d  -  %d  - %x\n", angle_sens.angle(), angle_sens.magnet_ok(), angle_sens.status());
+        //angle_sens.update();
+        //printf("%d  -  %d  - %x\n", angle_sens.angle(), angle_sens.magnet_ok(), angle_sens.status());
       }
       sleep(50);
     }
@@ -121,29 +131,29 @@ public:
 };
 
 
-class LPTask : public syn::Thread
-{
-public:
-  LPTask() : syn::Thread("LP_Task", 50, 256, 0)
-  {
-  }
+//class LPTask : public syn::Thread
+//{
+//public:
+//  LPTask() : syn::Thread("LP_Task", 50, 256, 0)
+//  {
+//  }
 
-  void run()
-  {
-    int i = 0;
-    while (1)
-    {
-      //_Write("LPTask %d\n", i++);
-      sleep(100);
-    }
-  }
+//  void run()
+//  {
+//    int i = 0;
+//    while (1)
+//    {
+//      //_Write("LPTask %d\n", i++);
+//      sleep(100);
+//    }
+//  }
 
-  //uint32_t stack[256];
-};
+//  //uint32_t stack[256];
+//};
 
 
 HPTask hptask;
-LPTask lptask;
+
 
 int main(void)
 {
@@ -153,7 +163,7 @@ int main(void)
   syn::Gpio::enable_gpio_osc_out();
 
   hptask.start();
-  lptask.start();
+  mot_task.start();
 
   mut.init();
   /* Start scheduler */

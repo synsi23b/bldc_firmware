@@ -49,7 +49,7 @@
       c_additional_options="-Wall;-Wextra;-Wunused-variable;-Wuninitialized;-Wmissing-field-initializers;-Wundef;-ffunction-sections;-fdata-sections"
       c_only_additional_options=""
       c_preprocessor_definitions="__VTOR_CONFIG;ARM_MATH_CM4;STM32G431xx;__STM32G431_SUBFAMILY;__STM32G4XX_FAMILY;SYSVIEW_DEVICE_NAME=&quot;STM32G431&quot;;SYSVIEW_RAM_BASE=0x20000000;USE_RTT=1;__VFP_HARD__"
-      c_user_include_directories="$(ProjectDir)/stmbase/embos/common;$(ProjectDir)/stmbase/embos/stm32g431kbu3;$(ProjectDir)/stmbase/synhal32;$(ProjectDir)/stmbase/CANopenNode;$(ProjectDir)/stmbase/cube_can;$(ProjectDir)/src;$(ProjectDir)/stmbase/drivers"
+      c_user_include_directories="$(ProjectDir)/stmbase/embos/common;$(ProjectDir)/stmbase/embos/stm32g431kbu3;$(ProjectDir)/stmbase/synhal32;$(ProjectDir)/stmbase/CANopenNode;$(ProjectDir)/stmbase/cube_can;$(ProjectDir)/src;$(ProjectDir)/stmbase/drivers;$(ProjectDir)/stmbase/Arduino-FOC/src"
       debug_register_definition_file="$(ProjectDir)/stmbase/embos/stm32g431kbu3/STM32G431xx_Registers.xml"
       debug_target_connection="J-Link"
       debug_threads_script="$(ProjectDir)/stmbase/embos/embOSPluginSES.js"
@@ -64,6 +64,12 @@
       target_reset_script="Reset();"
       target_script_file="$(ProjectDir)/stmbase/embos/stm32g431kbu3/STM32G4xx_Target.js" />
     <folder
+      Name="arduinofoc"
+      exclude="examples;"
+      filter=""
+      path="stmbase/Arduino-FOC"
+      recurse="Yes" />
+    <folder
       Name="canopen_node"
       exclude="example;CO_config.h"
       filter=""
@@ -76,6 +82,7 @@
     </folder>
     <folder Name="drivers">
       <file file_name="stmbase/drivers/as5048/as5048.h" />
+      <file file_name="stmbase/drivers/drv8311p/drv8311p.hpp" />
       <file file_name="stmbase/drivers/zd24c08a/zd24c08a.hpp" />
     </folder>
     <folder Name="src" exclude="" filter="" path="src" recurse="No" />
