@@ -5,11 +5,14 @@
 #include "drivers/hardware_api.h"
 #include <stdio.h>
 
+
 const float SENS_TO_RAD = (16383.0 / (2 * M_PI));
 
 AS5048 MotorTask::_angle_sens;
 GenericSensor MotorTask::_foc_angle_sense(&MotorTask::read_as5048, NULL);
 Driver8311p MotorTask::_foc_driver;
+
+Print serial_out;
 
 
 
@@ -22,7 +25,9 @@ MotorTask::MotorTask() : syn::Thread("Mot", SYN_OS_PRIO_HIGHEST, 512, stack) {
 float MotorTask::read_as5048()
 {
   _angle_sens.update();
-  return float(_angle_sens.angle()) / SENS_TO_RAD;
+  float val = float(_angle_sens.angle()) / SENS_TO_RAD;
+  //SimpleFOCDebug::print(val);
+  return val;
 }
 
 Driver8311p::Driver8311p()
@@ -36,9 +41,9 @@ Driver8311p::Driver8311p()
 int Driver8311p::init()
 {
   _drv.init(3, 0);
-  print_status();
+  //print_status();
   _drv.clear_faults();
-  print_status();
+  //print_status();
     // PWM pins
   //pinMode(pwmA, OUTPUT);
   //pinMode(pwmB, OUTPUT);
@@ -164,40 +169,41 @@ void MotorTask::motor_init(BLDCMotor& foc_motor)
   _foc_driver.voltage_limit = 3;
   _foc_driver.init();
   // initialize and link the motor
-  //foc_motor.linkSensor(&_foc_angle_sense);
+  foc_motor.linkSensor(&_foc_angle_sense);
   foc_motor.linkDriver(&_foc_driver);
   //foc_motor.linkCurrentSense();
   // set control loop type to be used
   foc_motor.controller = MotionControlType::velocity;
-  foc_motor.controller = MotionControlType::velocity_openloop;
+  //foc_motor.controller = MotionControlType::velocity_openloop;
   foc_motor.init();
 
-  //foc_motor.initFOC();
+  foc_motor.initFOC();
 }
 
 void MotorTask::run()
 {
   syn::Gpio nfault('a', 3);
   nfault.mode(syn::Gpio::in_pullup);
+  SimpleFOCDebug::enable(&serial_out);
   sleep(1000);
   BLDCMotor foc_motor(7);
   motor_init(foc_motor);
 
-  int counter = 0;
+  //int counter = 0;
   while(true)
   {
-    //foc_motor.loopFOC();
+    foc_motor.loopFOC();
     foc_motor.move(_target);
     usleep(100);
-    ++counter;
-    if(counter == 10000)
-    {
-      counter = 0;
-      _foc_driver.print_status();
-    }
-    else
-    {
-      usleep(100);
-    }
+    //++counter;
+    //if(counter == 10000)
+    //{
+    //  counter = 0;
+    //  _foc_driver.print_status();
+    //}
+    //else
+    //{
+    //  usleep(100);
+    //}
   }
 }
