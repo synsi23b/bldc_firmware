@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "motorcontrol.h"
+#include "OD.h"
 
 // uncomment when using usb-synrpc
 //#include "synrpc_usbcon.h"
@@ -131,28 +132,108 @@ public:
 };
 
 
-//class LPTask : public syn::Thread
-//{
-//public:
-//  LPTask() : syn::Thread("LP_Task", 50, 256, 0)
-//  {
-//  }
+class LPTask : public syn::Thread
+{
+public:
+  LPTask() : syn::Thread("LP_Task", 50, 256, 0)
+  {
+  }
 
-//  void run()
-//  {
-//    int i = 0;
-//    while (1)
-//    {
-//      //_Write("LPTask %d\n", i++);
-//      sleep(100);
-//    }
-//  }
+  void run()
+  {
+    uint32_t i = 0;
+    uint32_t b = 0;
+    uint32_t mask = (1 << 11);
+    uint32_t state = 0;
+    //syn::Gpio rx('a', 11);
+    sleep(5000);
+    while (1)
+    {
+      uint32_t idr = GPIOA->IDR & mask;
+      if(idr == 0)
+      {
+        if(idr != state)
+        {
+          state = idr;
+          if(state)
+            b |= 1;
+          b <<= 1;
+          ++i;
+          if(i == 32)
+          {
+            i = 0;
+            printf("%x\n", b);
+            b = 0;
+          }
+        } 
+      } 
+    }
+  }
 
-//  //uint32_t stack[256];
-//};
+  //uint32_t stack[256];
+};
 
 
-HPTask hptask;
+LPTask lptask;
+
+
+// Lowest priority thread
+// process potentially long running CAN tasks
+// wake up higher priority threads if neccessairy
+// can do application code after call to process
+class CANopenApp : public syn::Thread
+{
+public:
+  CANopenApp() : syn::Thread("CAN_app", SYN_OS_PRIO_LOW, 200, _stack)
+  {
+  }
+
+  void run()
+  {
+    led_rd.init('g', 10);
+    led_rd.mode(syn::Gpio::out_push_pull);
+    led_gr.init('f', 1);
+    led_gr.mode(syn::Gpio::out_push_pull);
+    //led_app.init('c', 15);
+    //led_app.mode(syn::Gpio::out_push_pull);
+
+    //syn::VirtualEeprom storage(0);
+    syn::CANopenNode::init_lss_store(0, 0x2323);
+    {
+      int32_t ret = syn::CANopenNode::init(0x27, 500);
+      if(ret == 0)
+        ;
+        //servoloop.start();
+      else
+        printf("CAN init return %d\n", ret);
+    }
+
+    // set heartbeat timer to 100ms using CANopen node OD interface
+    OD_set_u16(OD_find(OD, 0x1017), 0, 1000, false);
+    //int counter = 0;
+    while (1)
+    {
+      syn::CANopenNode::process(led_gr, led_rd);
+      //update_cyc_app_led();
+      syn::Thread::sleep(1);
+      //if(++counter == 1000)
+      //{
+      //  counter = 0;
+      //  uint32_t val;
+      //  motors[0].motor.read_reg(val, 0x6f);
+      //  printf("%x\n", val);
+      //}
+    }
+  }
+private:
+  syn::Gpio led_gr;
+  syn::Gpio led_rd;
+
+  uint32_t _stack[200];
+};
+
+
+CANopenApp canprocess;
 
 
 int main(void)
@@ -162,8 +243,9 @@ int main(void)
   //packethandler.start();
   syn::Gpio::enable_gpio_osc_out();
 
-  hptask.start();
-  mot_task.start();
+  //lptask.start();
+  canprocess.start();
+  //mot_task.start();
 
   mut.init();
   /* Start scheduler */
