@@ -9,6 +9,7 @@
     c_user_include_directories="."
     gcc_cplusplus_language_standard="gnu++20" />
   <configuration
+    LIBRARY_IO_TYPE="None"
     Name="Debug"
     c_preprocessor_definitions="DEBUG;OS_LIBMODE_DP"
     gcc_debugging_level="Level 3"
@@ -37,7 +38,7 @@
       arm_fp_abi="Hard"
       arm_fpu_type="FPv4-SP-D16"
       arm_linker_process_stack_size="0"
-      arm_linker_stack_size="1024"
+      arm_linker_stack_size="4096"
       arm_linker_variant="SEGGER"
       arm_rtl_variant="SEGGER"
       arm_simulator_memory_simulation_parameter="ROM;0x08000000;0x00020000;RAM;0x10000000;0x00002800;RAM;0x20000000;0x00004000;RAM;0x20004000;0x00001800"
@@ -63,6 +64,7 @@
       project_type="Executable"
       target_reset_script="Reset();"
       target_script_file="$(ProjectDir)/stmbase/embos/stm32g431kbu3/STM32G4xx_Target.js" />
+    <configuration Name="Debug" debug_start_from_entry_point_symbol="No" />
     <folder
       Name="arduinofoc"
       exclude="examples;"

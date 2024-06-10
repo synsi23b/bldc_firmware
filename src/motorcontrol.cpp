@@ -8,18 +8,24 @@
 
 const float SENS_TO_RAD = (16383.0 / (2 * M_PI));
 
+
 AS5048 MotorTask::_angle_sens;
 GenericSensor MotorTask::_foc_angle_sense(&MotorTask::read_as5048, NULL);
 Driver8311p MotorTask::_foc_driver;
+State402 MotorTask::_motor_state;
+float MotorTask::_target;
+State402::OperationMode MotorTask::_setmode;
+State402::OperationMode MotorTask::_actmode;
+uint32_t MotorTask::motor_stack[MOTOR_TASK_STACK_SIZE];
 
 Print serial_out;
 
 
-
-MotorTask::MotorTask() : syn::Thread("Mot", SYN_OS_PRIO_HIGHEST, 512, stack) {
+MotorTask::MotorTask() : syn::Thread("Mot", SYN_OS_PRIO_HIGHEST, MOTOR_TASK_STACK_SIZE, motor_stack) {
   _target = 0.0f;
-  _command = 0;
-  _mode = 0;
+  //_command = 0;
+  _setmode = State402::OperationMode::No_Mode;
+  _actmode = State402::OperationMode::No_Mode;
 }
 
 float MotorTask::read_as5048()
@@ -40,9 +46,10 @@ Driver8311p::Driver8311p()
   /** Initialise hardware */
 int Driver8311p::init()
 {
-  _drv.init(3, 0);
+  bool success = _drv.init(3, 0);
   //print_status();
-  _drv.clear_faults();
+  if(success)
+    success = _drv.clear_faults();
   //print_status();
     // PWM pins
   //pinMode(pwmA, OUTPUT);
@@ -60,17 +67,19 @@ int Driver8311p::init()
   // hardware specific function - depending on driver and mcu
   //params = _configure3PWM(pwm_frequency, pwmA, pwmB, pwmC);
   //initialized = (params!=SIMPLEFOC_DRIVER_INIT_FAILED);
-  initialized = _drv.write_pwm_period(500);
-  return initialized;
+  if(success)
+    success = _drv.write_pwm_period(500);
+  initialized = success;
+  return success;
 }
 
 void Driver8311p::print_status()
 {
-  printf("STS: %X\n", _drv.status());
-  printf("TMP: %X\n", _drv.get_temp_status());
-  printf("SUP: %X\n", _drv.get_supply_status());
-  printf("DRV: %X\n", _drv.get_driver_status());
-  printf("SYS: %X\n", _drv.get_system_status());
+  //printf("STS: %X\n", _drv.status());
+  //printf("TMP: %X\n", _drv.get_temp_status());
+  //printf("SUP: %X\n", _drv.get_supply_status());
+  //printf("DRV: %X\n", _drv.get_driver_status());
+  //printf("SYS: %X\n", _drv.get_system_status());
 }
 
   /** Enable hardware */
@@ -158,26 +167,59 @@ void Driver8311p::setPhaseState(PhaseState sa, PhaseState sb, PhaseState sc)
   //}
 }
 
-void MotorTask::motor_init(BLDCMotor& foc_motor)
+void MotorTask::hard_init()
 {
-  // initialize angle sensor
+   // initialize angle sensor
   _angle_sens.init(1);
   _foc_angle_sense.init();
+
   // initialize the driver
   _foc_driver.pwm_frequency = 20000;
   _foc_driver.voltage_power_supply = 12;
   _foc_driver.voltage_limit = 3;
-  _foc_driver.init();
-  // initialize and link the motor
-  foc_motor.linkSensor(&_foc_angle_sense);
-  foc_motor.linkDriver(&_foc_driver);
-  //foc_motor.linkCurrentSense();
-  // set control loop type to be used
-  foc_motor.controller = MotionControlType::velocity;
-  //foc_motor.controller = MotionControlType::velocity_openloop;
-  foc_motor.init();
+  if(!_foc_driver.init())
+  {
+    printf("Failed to init foc driver");
+    while(1)
+      sleep(1000);
+  }
+}
 
-  foc_motor.initFOC();
+void MotorTask::motor_init(BLDCMotor& foc_motor)
+{
+    // initialize and link the motor
+    foc_motor.linkSensor(&_foc_angle_sense);
+    foc_motor.linkDriver(&_foc_driver);
+    //foc_motor.linkCurrentSense();
+    // set control loop type to be used
+    switch(_setmode)
+    {
+    //case State402::OperationMode::Velocity:
+    //  foc_motor.controller = MotionControlType::v;
+    //  _actmode = _setmode;
+    //  break;
+    case State402::OperationMode::Profiled_Velocity:
+      foc_motor.controller = MotionControlType::velocity;
+      _actmode = _setmode;
+      break;
+    case State402::OperationMode::Profiled_Position:
+      foc_motor.controller = MotionControlType::angle;
+      _actmode = _setmode;
+      break;
+    case State402::OperationMode::Profiled_Torque:
+      foc_motor.controller = MotionControlType::torque;
+      _actmode = _setmode;
+      break;
+    default:
+      _actmode = State402::OperationMode::No_Mode;
+    }
+    
+
+    if(_actmode != State402::No_Mode && _setmode == _actmode)
+    {
+      foc_motor.init();
+      foc_motor.initFOC();
+    }
 }
 
 void MotorTask::run()
@@ -185,25 +227,32 @@ void MotorTask::run()
   syn::Gpio nfault('a', 3);
   nfault.mode(syn::Gpio::in_pullup);
   SimpleFOCDebug::enable(&serial_out);
-  sleep(1000);
-  BLDCMotor foc_motor(7);
-  motor_init(foc_motor);
+  sleep(10);
 
-  //int counter = 0;
+  while(_setmode == State402::No_Mode)
+  {
+    sleep(1);
+  }
+  BLDCMotor foc_motor(7);
   while(true)
   {
-    foc_motor.loopFOC();
-    foc_motor.move(_target);
-    usleep(100);
-    //++counter;
-    //if(counter == 10000)
-    //{
-    //  counter = 0;
-    //  _foc_driver.print_status();
-    //}
-    //else
-    //{
-    //  usleep(100);
-    //}
+    while(_setmode == State402::No_Mode)
+    {
+      sleep(1);
+    }
+
+    motor_init(foc_motor);
+
+    while(_setmode == _actmode)
+    {
+      foc_motor.loopFOC();
+      foc_motor.move(_target);
+      usleep(100);
+    }
+    foc_motor.disable();
+    if(_setmode == State402::No_Mode)
+    {
+      _actmode = State402::No_Mode;
+    }
   }
 }

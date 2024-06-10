@@ -8,6 +8,8 @@
 #include "common/base_classes/BLDCDriver.h"
 #include "drv8311p/drv8311p.hpp"
 
+#include "CO_402.h"
+
 class Driver8311p : public BLDCDriver {
 public:
   Driver8311p();
@@ -57,32 +59,66 @@ private:
 
 #include "BLDCMotor.h"
 
-class MotorTask : public syn::Thread {
-  static const int MODE_INI = 0x01;
-  static const int MODE_VEL = 0x02;
+#define  MOTOR_TASK_STACK_SIZE 512
 
+class MotorTask : public syn::Thread {
+  class StateChange {
+    public:
+    uint8_t type;
+    uint8_t value;
+
+    template<typename T>
+    void set_value(T val)
+    {
+      value = (uint8_t)val;
+    }
+  };
 public:
   MotorTask();
 
-  void set_target(float x)
+  static void init_state(uint16_t* pStatus, int8_t* pMode)
+  {
+    _motor_state.init(pStatus, pMode);
+    _motor_state.set_modechange_cb(&MotorTask::set_mode);
+    _motor_state.set_getmode_cb(&MotorTask::current_mode);
+  }
+
+  static void update_state(uint16_t controlword, int8_t mode)
+  {
+    _motor_state.update(controlword, mode);
+  }
+
+  static void set_target(float x)
   {
     _target = x;
   }
 
-  void stop()
+  static void set_mode(State402::OperationMode mode)
   {
-    _command = MODE_INI;
+    _setmode = mode;
   }
 
-  void mode_velocity()
+  static State402::OperationMode current_mode()
   {
-    _command = MODE_VEL;
+    return _actmode;
   }
+
+  //void stop()
+  //{
+  //  _command = MODE_INI;
+  //}
+
+  //void mode_velocity()
+  //{
+  //  _command = MODE_VEL;
+  //}
 private:
   // the foc update loop
   void run();
+  // init function for hardware and whatever needs to init just once
+  static void hard_init();
   // init function for the entire motorcontrol and simple-foc
-  void motor_init(BLDCMotor& foc_motor);
+  static void motor_init(BLDCMotor& foc_motor);
   // specify read angle function for SimpleFoc generic sensor
   static float read_as5048();
   // foc compatible angle sensor setup
@@ -90,10 +126,13 @@ private:
   static GenericSensor _foc_angle_sense;
   // foc compatible spi abstraction
   static Driver8311p _foc_driver;
+
+  static State402 _motor_state;
   // target to be reached, value depends on mode
-  float _target;
+  static float _target;
   syn::Gpio pin_drv_nfault;
-  uint8_t _command;
-  uint8_t _mode;
-  uint32_t stack[512];
+  //syn::MailBox_Embos _statechange;
+  static State402::OperationMode _setmode;
+  static State402::OperationMode _actmode;
+  static uint32_t motor_stack[MOTOR_TASK_STACK_SIZE];
 };
