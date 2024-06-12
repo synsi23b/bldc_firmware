@@ -16,14 +16,14 @@
 
         Created:      31/05/2024 10:00:00
         Created By:   
-        Modified:     10/06/2024 12:54:15
+        Modified:     12/06/2024 13:38:27
         Modified By:  
 
     Device Info:
         Vendor Name:  leap in time GmbH
         Vendor ID:    0x6c656170
         Product Name: LITbldc
-        Product ID:   0x73746571
+        Product ID:   0x626c6463
 
         Description:  
 *******************************************************************************/
@@ -239,27 +239,34 @@ typedef struct {
         uint32_t COB_IDServerToClientTx;
     } x1200_SDOServerParameter;
     float32_t x2000_voltage;
-    float32_t x2001_limitVoltage;
-    float32_t x2002_limitCurrent;
-    float32_t x2003_limitSpeed;
+    float32_t x2001_voltageLimit;
+    float32_t x2002_velocityLimit;
+    float32_t x2003_currentLimit;
     float32_t x2010_velocityp;
     float32_t x2011_velocityi;
     float32_t x2012_velocityd;
     float32_t x2013_velocityRamp;
-    float32_t x2014_velocityLimit;
-    float32_t x2020_currentp;
-    float32_t x2021_currenti;
-    float32_t x2022_currentd;
-    float32_t x2023_currentRamp;
-    float32_t x2024_currentLimit;
-    float32_t x2030_torquep;
-    float32_t x2031_torquei;
-    float32_t x2032_torqued;
-    float32_t x2033_torqueRamp;
-    float32_t x2034_torqueLimit;
+    float32_t x2015_LPFVelocityTF;
+    float32_t x2020_anglep;
+    float32_t x2021_anglei;
+    float32_t x2022_angled;
+    float32_t x2023_angleRamp;
+    float32_t x2025_LPFAngleTF;
+    float32_t x2060_currentp;
+    float32_t x2061_currenti;
+    float32_t x2062_currentd;
+    float32_t x2063_currentRamp;
+    float32_t x2064_currentLimit;
+    float32_t x2070_torquep;
+    float32_t x2071_torquei;
+    float32_t x2072_torqued;
+    float32_t x2073_torqueRamp;
+    float32_t x2074_torqueLimit;
     uint8_t x3000_motorPoles;
-    int8_t x3001_motorSensorDirection;
-    float32_t x3002_motorZeroElectricAngle;
+    float32_t x3001_motorResistance;
+    int8_t x3080_motorSensorDirection;
+    float32_t x3081_motorSensorOffset;
+    float32_t x3082_motorZeroElectricAngle;
     uint16_t x6040_controlWord;
     uint16_t x6041_statusWord;
     int8_t x6060_modesOfOperation;
@@ -338,33 +345,40 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H2011 &OD->list[37]
 #define OD_ENTRY_H2012 &OD->list[38]
 #define OD_ENTRY_H2013 &OD->list[39]
-#define OD_ENTRY_H2014 &OD->list[40]
+#define OD_ENTRY_H2015 &OD->list[40]
 #define OD_ENTRY_H2020 &OD->list[41]
 #define OD_ENTRY_H2021 &OD->list[42]
 #define OD_ENTRY_H2022 &OD->list[43]
 #define OD_ENTRY_H2023 &OD->list[44]
-#define OD_ENTRY_H2024 &OD->list[45]
-#define OD_ENTRY_H2030 &OD->list[46]
-#define OD_ENTRY_H2031 &OD->list[47]
-#define OD_ENTRY_H2032 &OD->list[48]
-#define OD_ENTRY_H2033 &OD->list[49]
-#define OD_ENTRY_H2034 &OD->list[50]
-#define OD_ENTRY_H3000 &OD->list[51]
-#define OD_ENTRY_H3001 &OD->list[52]
-#define OD_ENTRY_H3002 &OD->list[53]
-#define OD_ENTRY_H6040 &OD->list[54]
-#define OD_ENTRY_H6041 &OD->list[55]
-#define OD_ENTRY_H6060 &OD->list[56]
-#define OD_ENTRY_H6061 &OD->list[57]
-#define OD_ENTRY_H6064 &OD->list[58]
-#define OD_ENTRY_H606C &OD->list[59]
-#define OD_ENTRY_H607A &OD->list[60]
-#define OD_ENTRY_H6081 &OD->list[61]
-#define OD_ENTRY_H6083 &OD->list[62]
-#define OD_ENTRY_H6098 &OD->list[63]
-#define OD_ENTRY_H60C2 &OD->list[64]
-#define OD_ENTRY_H60FF &OD->list[65]
-#define OD_ENTRY_H6502 &OD->list[66]
+#define OD_ENTRY_H2025 &OD->list[45]
+#define OD_ENTRY_H2060 &OD->list[46]
+#define OD_ENTRY_H2061 &OD->list[47]
+#define OD_ENTRY_H2062 &OD->list[48]
+#define OD_ENTRY_H2063 &OD->list[49]
+#define OD_ENTRY_H2064 &OD->list[50]
+#define OD_ENTRY_H2070 &OD->list[51]
+#define OD_ENTRY_H2071 &OD->list[52]
+#define OD_ENTRY_H2072 &OD->list[53]
+#define OD_ENTRY_H2073 &OD->list[54]
+#define OD_ENTRY_H2074 &OD->list[55]
+#define OD_ENTRY_H3000 &OD->list[56]
+#define OD_ENTRY_H3001 &OD->list[57]
+#define OD_ENTRY_H3080 &OD->list[58]
+#define OD_ENTRY_H3081 &OD->list[59]
+#define OD_ENTRY_H3082 &OD->list[60]
+#define OD_ENTRY_H6040 &OD->list[61]
+#define OD_ENTRY_H6041 &OD->list[62]
+#define OD_ENTRY_H6060 &OD->list[63]
+#define OD_ENTRY_H6061 &OD->list[64]
+#define OD_ENTRY_H6064 &OD->list[65]
+#define OD_ENTRY_H606C &OD->list[66]
+#define OD_ENTRY_H607A &OD->list[67]
+#define OD_ENTRY_H6081 &OD->list[68]
+#define OD_ENTRY_H6083 &OD->list[69]
+#define OD_ENTRY_H6098 &OD->list[70]
+#define OD_ENTRY_H60C2 &OD->list[71]
+#define OD_ENTRY_H60FF &OD->list[72]
+#define OD_ENTRY_H6502 &OD->list[73]
 
 
 /*******************************************************************************
@@ -403,40 +417,47 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H1A02_TPDOMappingParameter &OD->list[30]
 #define OD_ENTRY_H1A03_TPDOMappingParameter &OD->list[31]
 #define OD_ENTRY_H2000_voltage &OD->list[32]
-#define OD_ENTRY_H2001_limitVoltage &OD->list[33]
-#define OD_ENTRY_H2002_limitCurrent &OD->list[34]
-#define OD_ENTRY_H2003_limitSpeed &OD->list[35]
+#define OD_ENTRY_H2001_voltageLimit &OD->list[33]
+#define OD_ENTRY_H2002_velocityLimit &OD->list[34]
+#define OD_ENTRY_H2003_currentLimit &OD->list[35]
 #define OD_ENTRY_H2010_velocityp &OD->list[36]
 #define OD_ENTRY_H2011_velocityi &OD->list[37]
 #define OD_ENTRY_H2012_velocityd &OD->list[38]
 #define OD_ENTRY_H2013_velocityRamp &OD->list[39]
-#define OD_ENTRY_H2014_velocityLimit &OD->list[40]
-#define OD_ENTRY_H2020_currentp &OD->list[41]
-#define OD_ENTRY_H2021_currenti &OD->list[42]
-#define OD_ENTRY_H2022_currentd &OD->list[43]
-#define OD_ENTRY_H2023_currentRamp &OD->list[44]
-#define OD_ENTRY_H2024_currentLimit &OD->list[45]
-#define OD_ENTRY_H2030_torquep &OD->list[46]
-#define OD_ENTRY_H2031_torquei &OD->list[47]
-#define OD_ENTRY_H2032_torqued &OD->list[48]
-#define OD_ENTRY_H2033_torqueRamp &OD->list[49]
-#define OD_ENTRY_H2034_torqueLimit &OD->list[50]
-#define OD_ENTRY_H3000_motorPoles &OD->list[51]
-#define OD_ENTRY_H3001_motorSensorDirection &OD->list[52]
-#define OD_ENTRY_H3002_motorZeroElectricAngle &OD->list[53]
-#define OD_ENTRY_H6040_controlWord &OD->list[54]
-#define OD_ENTRY_H6041_statusWord &OD->list[55]
-#define OD_ENTRY_H6060_modesOfOperation &OD->list[56]
-#define OD_ENTRY_H6061_modesOfOperationDisplay &OD->list[57]
-#define OD_ENTRY_H6064_positionActualValue &OD->list[58]
-#define OD_ENTRY_H606C_velocityActualValue &OD->list[59]
-#define OD_ENTRY_H607A_targetPosition &OD->list[60]
-#define OD_ENTRY_H6081_profileVelocity &OD->list[61]
-#define OD_ENTRY_H6083_profileAcceleration &OD->list[62]
-#define OD_ENTRY_H6098_homingMethod &OD->list[63]
-#define OD_ENTRY_H60C2_interpolationTimePeriod &OD->list[64]
-#define OD_ENTRY_H60FF_targetVelocity &OD->list[65]
-#define OD_ENTRY_H6502_supportedDriveModes &OD->list[66]
+#define OD_ENTRY_H2015_LPFVelocityTF &OD->list[40]
+#define OD_ENTRY_H2020_anglep &OD->list[41]
+#define OD_ENTRY_H2021_anglei &OD->list[42]
+#define OD_ENTRY_H2022_angled &OD->list[43]
+#define OD_ENTRY_H2023_angleRamp &OD->list[44]
+#define OD_ENTRY_H2025_LPFAngleTF &OD->list[45]
+#define OD_ENTRY_H2060_currentp &OD->list[46]
+#define OD_ENTRY_H2061_currenti &OD->list[47]
+#define OD_ENTRY_H2062_currentd &OD->list[48]
+#define OD_ENTRY_H2063_currentRamp &OD->list[49]
+#define OD_ENTRY_H2064_currentLimit &OD->list[50]
+#define OD_ENTRY_H2070_torquep &OD->list[51]
+#define OD_ENTRY_H2071_torquei &OD->list[52]
+#define OD_ENTRY_H2072_torqued &OD->list[53]
+#define OD_ENTRY_H2073_torqueRamp &OD->list[54]
+#define OD_ENTRY_H2074_torqueLimit &OD->list[55]
+#define OD_ENTRY_H3000_motorPoles &OD->list[56]
+#define OD_ENTRY_H3001_motorResistance &OD->list[57]
+#define OD_ENTRY_H3080_motorSensorDirection &OD->list[58]
+#define OD_ENTRY_H3081_motorSensorOffset &OD->list[59]
+#define OD_ENTRY_H3082_motorZeroElectricAngle &OD->list[60]
+#define OD_ENTRY_H6040_controlWord &OD->list[61]
+#define OD_ENTRY_H6041_statusWord &OD->list[62]
+#define OD_ENTRY_H6060_modesOfOperation &OD->list[63]
+#define OD_ENTRY_H6061_modesOfOperationDisplay &OD->list[64]
+#define OD_ENTRY_H6064_positionActualValue &OD->list[65]
+#define OD_ENTRY_H606C_velocityActualValue &OD->list[66]
+#define OD_ENTRY_H607A_targetPosition &OD->list[67]
+#define OD_ENTRY_H6081_profileVelocity &OD->list[68]
+#define OD_ENTRY_H6083_profileAcceleration &OD->list[69]
+#define OD_ENTRY_H6098_homingMethod &OD->list[70]
+#define OD_ENTRY_H60C2_interpolationTimePeriod &OD->list[71]
+#define OD_ENTRY_H60FF_targetVelocity &OD->list[72]
+#define OD_ENTRY_H6502_supportedDriveModes &OD->list[73]
 
 
 /*******************************************************************************

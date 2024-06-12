@@ -54,7 +54,7 @@ extern "C" {
  * @{
  */
 
-
+#define CO_USE_GLOBALS
 /**
  * @defgroup CO_STACK_CONFIG_COMMON Common definitions
  * Constants for common definitions.
@@ -413,7 +413,8 @@ extern "C" {
 #ifdef CO_DOXYGEN
 #define CO_CONFIG_TIME (CO_CONFIG_TIME_ENABLE | CO_CONFIG_GLOBAL_FLAG_CALLBACK_PRE | CO_CONFIG_GLOBAL_FLAG_OD_DYNAMIC)
 #endif
-#define CO_CONFIG_TIME_ENABLE 0x01
+//#define CO_CONFIG_TIME_ENABLE 0x01
+#define CO_CONFIG_TIME_ENABLE 0x00
 #define CO_CONFIG_TIME_PRODUCER 0x02
 /** @} */ /* CO_STACK_CONFIG_TIME */
 
@@ -594,6 +595,7 @@ extern "C" {
 #endif
 #define CO_CONFIG_LSS_SLAVE 0x01
 #define CO_CONFIG_LSS_SLAVE_FASTSCAN_DIRECT_RESPOND 0x02
+//#define CO_CONFIG_LSS_MASTER 0x10
 #define CO_CONFIG_LSS_MASTER 0x10
 /** @} */ /* CO_STACK_CONFIG_LSS */
 

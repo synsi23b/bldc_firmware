@@ -8,15 +8,15 @@ Description=
 CreationTime=10:00AM
 CreationDate=05-31-2024
 CreatedBy=
-ModificationTime=12:54PM
-ModificationDate=06-10-2024
+ModificationTime=1:38PM
+ModificationDate=06-12-2024
 ModifiedBy=
 
 [DeviceInfo]
 VendorName=leap in time GmbH
 VendorNumber=0x6c656170
 ProductName=LITbldc
-ProductNumber=0x73746571
+ProductNumber=0x626c6463
 RevisionNumber=0
 BaudRate_10=0
 BaudRate_20=0
@@ -93,7 +93,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
 AccessType=ro
-DefaultValue=0x000001A3
+DefaultValue=0x6c656170
 PDOMapping=0
 
 [1018sub2]
@@ -102,7 +102,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
 AccessType=ro
-DefaultValue=0x00000000
+DefaultValue=0x626c6463
 PDOMapping=0
 
 [1018sub3]
@@ -111,7 +111,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
 AccessType=ro
-DefaultValue=0x00000000
+DefaultValue=0x00000001
 PDOMapping=0
 
 [1018sub4]
@@ -1836,7 +1836,7 @@ DefaultValue=0x001F0065
 PDOMapping=1
 
 [ManufacturerObjects]
-SupportedObjects=22
+SupportedObjects=29
 1=0x2000
 2=0x2001
 3=0x2002
@@ -1845,20 +1845,27 @@ SupportedObjects=22
 6=0x2011
 7=0x2012
 8=0x2013
-9=0x2014
+9=0x2015
 10=0x2020
 11=0x2021
 12=0x2022
 13=0x2023
-14=0x2024
-15=0x2030
-16=0x2031
-17=0x2032
-18=0x2033
-19=0x2034
-20=0x3000
-21=0x3001
-22=0x3002
+14=0x2025
+15=0x2060
+16=0x2061
+17=0x2062
+18=0x2063
+19=0x2064
+20=0x2070
+21=0x2071
+22=0x2072
+23=0x2073
+24=0x2074
+25=0x3000
+26=0x3001
+27=0x3080
+28=0x3081
+29=0x3082
 
 [2000]
 ParameterName=voltage
@@ -1870,30 +1877,30 @@ DefaultValue=12
 PDOMapping=0
 
 [2001]
-ParameterName=limit voltage
+ParameterName=voltage limit
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=3
+DefaultValue=6
 PDOMapping=0
 
 [2002]
-ParameterName=limit current
-ObjectType=0x7
-;StorageLocation=RAM
-DataType=0x0008
-AccessType=rw
-DefaultValue=1
-PDOMapping=0
-
-[2003]
-ParameterName=limit speed
+ParameterName=velocity limit
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
 DefaultValue=12
+PDOMapping=0
+
+[2003]
+ParameterName=current limit
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=0.2
 PDOMapping=0
 
 [2010]
@@ -1902,7 +1909,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0
+DefaultValue=0.5
 PDOMapping=0
 
 [2011]
@@ -1911,7 +1918,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0
+DefaultValue=10
 PDOMapping=0
 
 [2012]
@@ -1929,29 +1936,29 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0
+DefaultValue=300
 PDOMapping=0
 
-[2014]
-ParameterName=velocity limit
+[2015]
+ParameterName=LPF velocity TF
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0
+DefaultValue=0.005
 PDOMapping=0
 
 [2020]
-ParameterName=current p
+ParameterName=angle p
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0
+DefaultValue=20
 PDOMapping=0
 
 [2021]
-ParameterName=current i
+ParameterName=angle i
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
@@ -1960,7 +1967,7 @@ DefaultValue=0
 PDOMapping=0
 
 [2022]
-ParameterName=current d
+ParameterName=angle d
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
@@ -1969,6 +1976,51 @@ DefaultValue=0
 PDOMapping=0
 
 [2023]
+ParameterName=angle ramp
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=1000000
+PDOMapping=0
+
+[2025]
+ParameterName=LPF angle TF
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[2060]
+ParameterName=current p
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[2061]
+ParameterName=current i
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[2062]
+ParameterName=current d
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[2063]
 ParameterName=current ramp
 ObjectType=0x7
 ;StorageLocation=RAM
@@ -1977,16 +2029,16 @@ AccessType=rw
 DefaultValue=0
 PDOMapping=0
 
-[2024]
+[2064]
 ParameterName=current limit
 ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0
+DefaultValue=0.2
 PDOMapping=0
 
-[2030]
+[2070]
 ParameterName=torque p
 ObjectType=0x7
 ;StorageLocation=RAM
@@ -1995,7 +2047,7 @@ AccessType=rw
 DefaultValue=0
 PDOMapping=0
 
-[2031]
+[2071]
 ParameterName=torque i
 ObjectType=0x7
 ;StorageLocation=RAM
@@ -2004,7 +2056,7 @@ AccessType=rw
 DefaultValue=0
 PDOMapping=0
 
-[2032]
+[2072]
 ParameterName=torque d
 ObjectType=0x7
 ;StorageLocation=RAM
@@ -2013,7 +2065,7 @@ AccessType=rw
 DefaultValue=0
 PDOMapping=0
 
-[2033]
+[2073]
 ParameterName=torque ramp
 ObjectType=0x7
 ;StorageLocation=RAM
@@ -2022,7 +2074,7 @@ AccessType=rw
 DefaultValue=0
 PDOMapping=0
 
-[2034]
+[2074]
 ParameterName=torque limit
 ObjectType=0x7
 ;StorageLocation=RAM
@@ -2041,6 +2093,15 @@ DefaultValue=7
 PDOMapping=0
 
 [3001]
+ParameterName=motor resistance
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=100
+PDOMapping=0
+
+[3080]
 ParameterName=motor sensor direction
 ObjectType=0x7
 ;StorageLocation=RAM
@@ -2049,7 +2110,16 @@ AccessType=rw
 DefaultValue=0
 PDOMapping=0
 
-[3002]
+[3081]
+ParameterName=motor sensor offset
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0008
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[3082]
 ParameterName=motor zero electric angle
 ObjectType=0x7
 ;StorageLocation=RAM

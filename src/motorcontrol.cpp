@@ -4,7 +4,8 @@
 #include "common/defaults.h"
 #include "drivers/hardware_api.h"
 #include <stdio.h>
-
+//#include "301/CO_ODinterface.h"
+#include "OD.h"
 
 const float SENS_TO_RAD = (16383.0 / (2 * M_PI));
 
@@ -13,6 +14,7 @@ AS5048 MotorTask::_angle_sens;
 GenericSensor MotorTask::_foc_angle_sense(&MotorTask::read_as5048, NULL);
 Driver8311p MotorTask::_foc_driver;
 State402 MotorTask::_motor_state;
+BLDCMotor* MotorTask::_pfoc_motor;
 float MotorTask::_target;
 State402::OperationMode MotorTask::_setmode;
 State402::OperationMode MotorTask::_actmode;
@@ -22,6 +24,7 @@ Print serial_out;
 
 
 MotorTask::MotorTask() : syn::Thread("Mot", SYN_OS_PRIO_HIGHEST, MOTOR_TASK_STACK_SIZE, motor_stack) {
+  _pfoc_motor = NULL;
   _target = 0.0f;
   //_command = 0;
   _setmode = State402::OperationMode::No_Mode;
@@ -175,65 +178,115 @@ void MotorTask::hard_init()
 
   // initialize the driver
   _foc_driver.pwm_frequency = 20000;
-  _foc_driver.voltage_power_supply = 12;
-  _foc_driver.voltage_limit = 3;
+  _foc_driver.voltage_power_supply = OD_RAM.x2000_voltage;
+  _foc_driver.voltage_limit = OD_RAM.x2001_voltageLimit;
   if(!_foc_driver.init())
   {
-    printf("Failed to init foc driver");
+    
     while(1)
+    {
+      printf("Failed to init foc driver");
       sleep(1000);
+    }
   }
 }
 
-void MotorTask::motor_init(BLDCMotor& foc_motor)
+void MotorTask::motor_init()
 {
-    // initialize and link the motor
-    foc_motor.linkSensor(&_foc_angle_sense);
-    foc_motor.linkDriver(&_foc_driver);
-    //foc_motor.linkCurrentSense();
-    // set control loop type to be used
-    switch(_setmode)
-    {
-    //case State402::OperationMode::Velocity:
-    //  foc_motor.controller = MotionControlType::v;
-    //  _actmode = _setmode;
-    //  break;
-    case State402::OperationMode::Profiled_Velocity:
-      foc_motor.controller = MotionControlType::velocity;
-      _actmode = _setmode;
-      break;
-    case State402::OperationMode::Profiled_Position:
-      foc_motor.controller = MotionControlType::angle;
-      _actmode = _setmode;
-      break;
-    case State402::OperationMode::Profiled_Torque:
-      foc_motor.controller = MotionControlType::torque;
-      _actmode = _setmode;
-      break;
-    default:
-      _actmode = State402::OperationMode::No_Mode;
-    }
-    
+  if(_pfoc_motor != NULL)
+    delete _pfoc_motor;
+  _pfoc_motor = new BLDCMotor(OD_RAM.x3000_motorPoles);
 
-    if(_actmode != State402::No_Mode && _setmode == _actmode)
-    {
-      foc_motor.init();
-      foc_motor.initFOC();
-    }
+  _foc_driver.voltage_power_supply = OD_RAM.x2000_voltage;
+  _foc_driver.voltage_limit = OD_RAM.x2001_voltageLimit;
+  // initialize and link the motor
+  _pfoc_motor->linkSensor(&_foc_angle_sense);
+  _pfoc_motor->linkDriver(&_foc_driver);
+  //foc_motor.linkCurrentSense();
+
+  // select modulation mode
+  _pfoc_motor->foc_modulation = FOCModulationType::SpaceVectorPWM;
+  // if the sensor is already initialized, copy values here
+  _pfoc_motor->sensor_direction = (Direction)OD_RAM.x3080_motorSensorDirection;
+  _pfoc_motor->sensor_offset = OD_RAM.x3081_motorSensorOffset;
+
+  // set the motor PIDs and Limits
+  _pfoc_motor->voltage_limit = OD_RAM.x2001_voltageLimit;
+  _pfoc_motor->current_limit = OD_RAM.x2003_currentLimit;
+  _pfoc_motor->velocity_limit = OD_RAM.x2002_velocityLimit;
+
+  _pfoc_motor->PID_velocity.P = OD_RAM.x2010_velocityp;
+  _pfoc_motor->PID_velocity.I = OD_RAM.x2011_velocityi;
+  _pfoc_motor->PID_velocity.D = OD_RAM.x2012_velocityd;
+  _pfoc_motor->PID_velocity.output_ramp = OD_RAM.x2013_velocityRamp;
+  _pfoc_motor->LPF_velocity.Tf = OD_RAM.x2015_LPFVelocityTF;
+
+  _pfoc_motor->P_angle.P = OD_RAM.x2020_anglep;
+  _pfoc_motor->P_angle.I = OD_RAM.x2021_anglei;
+  _pfoc_motor->P_angle.D = OD_RAM.x2022_angled;
+  _pfoc_motor->P_angle.output_ramp = OD_RAM.x2023_angleRamp;
+  _pfoc_motor->LPF_angle.Tf = OD_RAM.x2025_LPFAngleTF;
+
+  // set control loop type to be used
+  switch(_setmode)
+  {
+  //case State402::OperationMode::Velocity:
+  //  foc_motor.controller = MotionControlType::v;
+  //  _actmode = _setmode;
+  //  break;
+  case State402::OperationMode::Profiled_Velocity:
+    _pfoc_motor->controller = MotionControlType::velocity;
+    _actmode = _setmode;
+    break;
+  case State402::OperationMode::Profiled_Position:
+    _pfoc_motor->controller = MotionControlType::angle;
+    _actmode = _setmode;
+    break;
+  //case State402::OperationMode::Profiled_Torque:
+  //  _pfoc_motor->controller = MotionControlType::torque;
+  //  _actmode = _setmode;
+  //  break;
+  default:
+    _actmode = State402::OperationMode::No_Mode;
+  }
+  
+
+  if(_actmode != State402::No_Mode && _setmode == _actmode)
+  {
+    // check if we can skip this if the motor is already homed and the config stored
+    _pfoc_motor->init();
+    _pfoc_motor->initFOC();
+  }
+}
+
+void MotorTask::update_state()
+{
+  syn::CANopenNode::lock_OD();
+  _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
+  if(_actmode == State402::OperationMode::Profiled_Position)
+    set_target(OD_RAM.x607A_targetPosition / 1000.0);
+  else if(_actmode == State402::OperationMode::Profiled_Velocity)
+    set_target(OD_RAM.x60FF_targetVelocity / 1000.0);
+  OD_RAM.x6064_positionActualValue = _pfoc_motor->shaft_angle * 1000.0;
+  OD_RAM.x606C_velocityActualValue = _pfoc_motor->shaft_velocity * 1000.0;
+  syn::CANopenNode::unlock_OD();
 }
 
 void MotorTask::run()
 {
-  syn::Gpio nfault('a', 3);
-  nfault.mode(syn::Gpio::in_pullup);
   SimpleFOCDebug::enable(&serial_out);
-  sleep(10);
+  sleep(1000);
 
   while(_setmode == State402::No_Mode)
   {
     sleep(1);
   }
-  BLDCMotor foc_motor(7);
+
+  {
+    syn::Gpio led_nfault('a', 3);
+    led_nfault.mode(syn::Gpio::in_pullup);
+    led_nfault.set();
+  }
   while(true)
   {
     while(_setmode == State402::No_Mode)
@@ -241,18 +294,21 @@ void MotorTask::run()
       sleep(1);
     }
 
-    motor_init(foc_motor);
+    motor_init();
 
-    while(_setmode == _actmode)
+    if(_pfoc_motor != NULL)
     {
-      foc_motor.loopFOC();
-      foc_motor.move(_target);
-      usleep(100);
-    }
-    foc_motor.disable();
-    if(_setmode == State402::No_Mode)
-    {
-      _actmode = State402::No_Mode;
+      while(_setmode == _actmode)
+      {
+        _pfoc_motor->loopFOC();
+        _pfoc_motor->move(_target);
+        usleep(100);
+      }
+      _pfoc_motor->disable();
+      if(_setmode == State402::No_Mode)
+      {
+        _actmode = State402::No_Mode;
+      }
     }
   }
 }

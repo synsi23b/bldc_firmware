@@ -83,10 +83,7 @@ public:
     _motor_state.set_getmode_cb(&MotorTask::current_mode);
   }
 
-  static void update_state(uint16_t controlword, int8_t mode)
-  {
-    _motor_state.update(controlword, mode);
-  }
+  static void update_state();
 
   static void set_target(float x)
   {
@@ -102,23 +99,13 @@ public:
   {
     return _actmode;
   }
-
-  //void stop()
-  //{
-  //  _command = MODE_INI;
-  //}
-
-  //void mode_velocity()
-  //{
-  //  _command = MODE_VEL;
-  //}
 private:
   // the foc update loop
   void run();
   // init function for hardware and whatever needs to init just once
   static void hard_init();
   // init function for the entire motorcontrol and simple-foc
-  static void motor_init(BLDCMotor& foc_motor);
+  static void motor_init();
   // specify read angle function for SimpleFoc generic sensor
   static float read_as5048();
   // foc compatible angle sensor setup
@@ -126,6 +113,7 @@ private:
   static GenericSensor _foc_angle_sense;
   // foc compatible spi abstraction
   static Driver8311p _foc_driver;
+  static BLDCMotor* _pfoc_motor;
 
   static State402 _motor_state;
   // target to be reached, value depends on mode

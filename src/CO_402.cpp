@@ -67,7 +67,6 @@ void State402::update(uint16_t controlword, int8_t mode)
         //_tpdo_state_mode.trigger();
     }
     *_pmode = _cb_get_mode();
-    //tick();
 }
 
 void State402::set_modechange_cb(mode_switch_cb_t cb)

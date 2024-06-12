@@ -31,9 +31,9 @@ OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
     .x1017_producerHeartbeatTime = 0x1388,
     .x1018_identity = {
         .highestSub_indexSupported = 0x04,
-        .vendor_ID = 0x000001A3,
-        .productCode = 0x00000000,
-        .revisionNumber = 0x00000000,
+        .vendor_ID = 0x6C656170,
+        .productCode = 0x626C6463,
+        .revisionNumber = 0x00000001,
         .serialNumber = 0x00000000
     },
     .x1019_synchronousCounterOverflowValue = 0x00,
@@ -201,27 +201,34 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
         .COB_IDServerToClientTx = 0x00000580
     },
     .x2000_voltage = 12,
-    .x2001_limitVoltage = 3,
-    .x2002_limitCurrent = 1,
-    .x2003_limitSpeed = 12,
-    .x2010_velocityp = 0,
-    .x2011_velocityi = 0,
+    .x2001_voltageLimit = 6,
+    .x2002_velocityLimit = 12,
+    .x2003_currentLimit = 0.2,
+    .x2010_velocityp = 0.5,
+    .x2011_velocityi = 10,
     .x2012_velocityd = 0,
-    .x2013_velocityRamp = 0,
-    .x2014_velocityLimit = 0,
-    .x2020_currentp = 0,
-    .x2021_currenti = 0,
-    .x2022_currentd = 0,
-    .x2023_currentRamp = 0,
-    .x2024_currentLimit = 0,
-    .x2030_torquep = 0,
-    .x2031_torquei = 0,
-    .x2032_torqued = 0,
-    .x2033_torqueRamp = 0,
-    .x2034_torqueLimit = 0,
+    .x2013_velocityRamp = 300,
+    .x2015_LPFVelocityTF = 0.005,
+    .x2020_anglep = 20,
+    .x2021_anglei = 0,
+    .x2022_angled = 0,
+    .x2023_angleRamp = 1000000,
+    .x2025_LPFAngleTF = 0,
+    .x2060_currentp = 0,
+    .x2061_currenti = 0,
+    .x2062_currentd = 0,
+    .x2063_currentRamp = 0,
+    .x2064_currentLimit = 0.2,
+    .x2070_torquep = 0,
+    .x2071_torquei = 0,
+    .x2072_torqued = 0,
+    .x2073_torqueRamp = 0,
+    .x2074_torqueLimit = 0,
     .x3000_motorPoles = 0x07,
-    .x3001_motorSensorDirection = 0,
-    .x3002_motorZeroElectricAngle = 0,
+    .x3001_motorResistance = 100,
+    .x3080_motorSensorDirection = 0,
+    .x3081_motorSensorOffset = 0,
+    .x3082_motorZeroElectricAngle = 0,
     .x6098_homingMethod = 0,
     .x60C2_interpolationTimePeriod = {
         .numberOfElements = 0x02
@@ -268,27 +275,34 @@ typedef struct {
     OD_obj_record_t o_1A02_TPDOMappingParameter[9];
     OD_obj_record_t o_1A03_TPDOMappingParameter[9];
     OD_obj_var_t o_2000_voltage;
-    OD_obj_var_t o_2001_limitVoltage;
-    OD_obj_var_t o_2002_limitCurrent;
-    OD_obj_var_t o_2003_limitSpeed;
+    OD_obj_var_t o_2001_voltageLimit;
+    OD_obj_var_t o_2002_velocityLimit;
+    OD_obj_var_t o_2003_currentLimit;
     OD_obj_var_t o_2010_velocityp;
     OD_obj_var_t o_2011_velocityi;
     OD_obj_var_t o_2012_velocityd;
     OD_obj_var_t o_2013_velocityRamp;
-    OD_obj_var_t o_2014_velocityLimit;
-    OD_obj_var_t o_2020_currentp;
-    OD_obj_var_t o_2021_currenti;
-    OD_obj_var_t o_2022_currentd;
-    OD_obj_var_t o_2023_currentRamp;
-    OD_obj_var_t o_2024_currentLimit;
-    OD_obj_var_t o_2030_torquep;
-    OD_obj_var_t o_2031_torquei;
-    OD_obj_var_t o_2032_torqued;
-    OD_obj_var_t o_2033_torqueRamp;
-    OD_obj_var_t o_2034_torqueLimit;
+    OD_obj_var_t o_2015_LPFVelocityTF;
+    OD_obj_var_t o_2020_anglep;
+    OD_obj_var_t o_2021_anglei;
+    OD_obj_var_t o_2022_angled;
+    OD_obj_var_t o_2023_angleRamp;
+    OD_obj_var_t o_2025_LPFAngleTF;
+    OD_obj_var_t o_2060_currentp;
+    OD_obj_var_t o_2061_currenti;
+    OD_obj_var_t o_2062_currentd;
+    OD_obj_var_t o_2063_currentRamp;
+    OD_obj_var_t o_2064_currentLimit;
+    OD_obj_var_t o_2070_torquep;
+    OD_obj_var_t o_2071_torquei;
+    OD_obj_var_t o_2072_torqued;
+    OD_obj_var_t o_2073_torqueRamp;
+    OD_obj_var_t o_2074_torqueLimit;
     OD_obj_var_t o_3000_motorPoles;
-    OD_obj_var_t o_3001_motorSensorDirection;
-    OD_obj_var_t o_3002_motorZeroElectricAngle;
+    OD_obj_var_t o_3001_motorResistance;
+    OD_obj_var_t o_3080_motorSensorDirection;
+    OD_obj_var_t o_3081_motorSensorOffset;
+    OD_obj_var_t o_3082_motorZeroElectricAngle;
     OD_obj_var_t o_6040_controlWord;
     OD_obj_var_t o_6041_statusWord;
     OD_obj_var_t o_6060_modesOfOperation;
@@ -1166,18 +1180,18 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2001_limitVoltage = {
-        .dataOrig = &OD_RAM.x2001_limitVoltage,
+    .o_2001_voltageLimit = {
+        .dataOrig = &OD_RAM.x2001_voltageLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2002_limitCurrent = {
-        .dataOrig = &OD_RAM.x2002_limitCurrent,
+    .o_2002_velocityLimit = {
+        .dataOrig = &OD_RAM.x2002_velocityLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2003_limitSpeed = {
-        .dataOrig = &OD_RAM.x2003_limitSpeed,
+    .o_2003_currentLimit = {
+        .dataOrig = &OD_RAM.x2003_currentLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
@@ -1201,58 +1215,83 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2014_velocityLimit = {
-        .dataOrig = &OD_RAM.x2014_velocityLimit,
+    .o_2015_LPFVelocityTF = {
+        .dataOrig = &OD_RAM.x2015_LPFVelocityTF,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2020_currentp = {
-        .dataOrig = &OD_RAM.x2020_currentp,
+    .o_2020_anglep = {
+        .dataOrig = &OD_RAM.x2020_anglep,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2021_currenti = {
-        .dataOrig = &OD_RAM.x2021_currenti,
+    .o_2021_anglei = {
+        .dataOrig = &OD_RAM.x2021_anglei,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2022_currentd = {
-        .dataOrig = &OD_RAM.x2022_currentd,
+    .o_2022_angled = {
+        .dataOrig = &OD_RAM.x2022_angled,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2023_currentRamp = {
-        .dataOrig = &OD_RAM.x2023_currentRamp,
+    .o_2023_angleRamp = {
+        .dataOrig = &OD_RAM.x2023_angleRamp,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2024_currentLimit = {
-        .dataOrig = &OD_RAM.x2024_currentLimit,
+    .o_2025_LPFAngleTF = {
+        .dataOrig = &OD_RAM.x2025_LPFAngleTF,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2030_torquep = {
-        .dataOrig = &OD_RAM.x2030_torquep,
+    .o_2060_currentp = {
+        .dataOrig = &OD_RAM.x2060_currentp,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2031_torquei = {
-        .dataOrig = &OD_RAM.x2031_torquei,
+    .o_2061_currenti = {
+        .dataOrig = &OD_RAM.x2061_currenti,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2032_torqued = {
-        .dataOrig = &OD_RAM.x2032_torqued,
+    .o_2062_currentd = {
+        .dataOrig = &OD_RAM.x2062_currentd,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2033_torqueRamp = {
-        .dataOrig = &OD_RAM.x2033_torqueRamp,
+    .o_2063_currentRamp = {
+        .dataOrig = &OD_RAM.x2063_currentRamp,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2034_torqueLimit = {
-        .dataOrig = &OD_RAM.x2034_torqueLimit,
+    .o_2064_currentLimit = {
+        .dataOrig = &OD_RAM.x2064_currentLimit,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_2070_torquep = {
+        .dataOrig = &OD_RAM.x2070_torquep,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_2071_torquei = {
+        .dataOrig = &OD_RAM.x2071_torquei,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_2072_torqued = {
+        .dataOrig = &OD_RAM.x2072_torqued,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_2073_torqueRamp = {
+        .dataOrig = &OD_RAM.x2073_torqueRamp,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_2074_torqueLimit = {
+        .dataOrig = &OD_RAM.x2074_torqueLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
@@ -1261,13 +1300,23 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
-    .o_3001_motorSensorDirection = {
-        .dataOrig = &OD_RAM.x3001_motorSensorDirection,
+    .o_3001_motorResistance = {
+        .dataOrig = &OD_RAM.x3001_motorResistance,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_3080_motorSensorDirection = {
+        .dataOrig = &OD_RAM.x3080_motorSensorDirection,
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
-    .o_3002_motorZeroElectricAngle = {
-        .dataOrig = &OD_RAM.x3002_motorZeroElectricAngle,
+    .o_3081_motorSensorOffset = {
+        .dataOrig = &OD_RAM.x3081_motorSensorOffset,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
+    },
+    .o_3082_motorZeroElectricAngle = {
+        .dataOrig = &OD_RAM.x3082_motorZeroElectricAngle,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
@@ -1391,27 +1440,34 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x1A02, 0x09, ODT_REC, &ODObjs.o_1A02_TPDOMappingParameter, NULL},
     {0x1A03, 0x09, ODT_REC, &ODObjs.o_1A03_TPDOMappingParameter, NULL},
     {0x2000, 0x01, ODT_VAR, &ODObjs.o_2000_voltage, NULL},
-    {0x2001, 0x01, ODT_VAR, &ODObjs.o_2001_limitVoltage, NULL},
-    {0x2002, 0x01, ODT_VAR, &ODObjs.o_2002_limitCurrent, NULL},
-    {0x2003, 0x01, ODT_VAR, &ODObjs.o_2003_limitSpeed, NULL},
+    {0x2001, 0x01, ODT_VAR, &ODObjs.o_2001_voltageLimit, NULL},
+    {0x2002, 0x01, ODT_VAR, &ODObjs.o_2002_velocityLimit, NULL},
+    {0x2003, 0x01, ODT_VAR, &ODObjs.o_2003_currentLimit, NULL},
     {0x2010, 0x01, ODT_VAR, &ODObjs.o_2010_velocityp, NULL},
     {0x2011, 0x01, ODT_VAR, &ODObjs.o_2011_velocityi, NULL},
     {0x2012, 0x01, ODT_VAR, &ODObjs.o_2012_velocityd, NULL},
     {0x2013, 0x01, ODT_VAR, &ODObjs.o_2013_velocityRamp, NULL},
-    {0x2014, 0x01, ODT_VAR, &ODObjs.o_2014_velocityLimit, NULL},
-    {0x2020, 0x01, ODT_VAR, &ODObjs.o_2020_currentp, NULL},
-    {0x2021, 0x01, ODT_VAR, &ODObjs.o_2021_currenti, NULL},
-    {0x2022, 0x01, ODT_VAR, &ODObjs.o_2022_currentd, NULL},
-    {0x2023, 0x01, ODT_VAR, &ODObjs.o_2023_currentRamp, NULL},
-    {0x2024, 0x01, ODT_VAR, &ODObjs.o_2024_currentLimit, NULL},
-    {0x2030, 0x01, ODT_VAR, &ODObjs.o_2030_torquep, NULL},
-    {0x2031, 0x01, ODT_VAR, &ODObjs.o_2031_torquei, NULL},
-    {0x2032, 0x01, ODT_VAR, &ODObjs.o_2032_torqued, NULL},
-    {0x2033, 0x01, ODT_VAR, &ODObjs.o_2033_torqueRamp, NULL},
-    {0x2034, 0x01, ODT_VAR, &ODObjs.o_2034_torqueLimit, NULL},
+    {0x2015, 0x01, ODT_VAR, &ODObjs.o_2015_LPFVelocityTF, NULL},
+    {0x2020, 0x01, ODT_VAR, &ODObjs.o_2020_anglep, NULL},
+    {0x2021, 0x01, ODT_VAR, &ODObjs.o_2021_anglei, NULL},
+    {0x2022, 0x01, ODT_VAR, &ODObjs.o_2022_angled, NULL},
+    {0x2023, 0x01, ODT_VAR, &ODObjs.o_2023_angleRamp, NULL},
+    {0x2025, 0x01, ODT_VAR, &ODObjs.o_2025_LPFAngleTF, NULL},
+    {0x2060, 0x01, ODT_VAR, &ODObjs.o_2060_currentp, NULL},
+    {0x2061, 0x01, ODT_VAR, &ODObjs.o_2061_currenti, NULL},
+    {0x2062, 0x01, ODT_VAR, &ODObjs.o_2062_currentd, NULL},
+    {0x2063, 0x01, ODT_VAR, &ODObjs.o_2063_currentRamp, NULL},
+    {0x2064, 0x01, ODT_VAR, &ODObjs.o_2064_currentLimit, NULL},
+    {0x2070, 0x01, ODT_VAR, &ODObjs.o_2070_torquep, NULL},
+    {0x2071, 0x01, ODT_VAR, &ODObjs.o_2071_torquei, NULL},
+    {0x2072, 0x01, ODT_VAR, &ODObjs.o_2072_torqued, NULL},
+    {0x2073, 0x01, ODT_VAR, &ODObjs.o_2073_torqueRamp, NULL},
+    {0x2074, 0x01, ODT_VAR, &ODObjs.o_2074_torqueLimit, NULL},
     {0x3000, 0x01, ODT_VAR, &ODObjs.o_3000_motorPoles, NULL},
-    {0x3001, 0x01, ODT_VAR, &ODObjs.o_3001_motorSensorDirection, NULL},
-    {0x3002, 0x01, ODT_VAR, &ODObjs.o_3002_motorZeroElectricAngle, NULL},
+    {0x3001, 0x01, ODT_VAR, &ODObjs.o_3001_motorResistance, NULL},
+    {0x3080, 0x01, ODT_VAR, &ODObjs.o_3080_motorSensorDirection, NULL},
+    {0x3081, 0x01, ODT_VAR, &ODObjs.o_3081_motorSensorOffset, NULL},
+    {0x3082, 0x01, ODT_VAR, &ODObjs.o_3082_motorZeroElectricAngle, NULL},
     {0x6040, 0x01, ODT_VAR, &ODObjs.o_6040_controlWord, NULL},
     {0x6041, 0x01, ODT_VAR, &ODObjs.o_6041_statusWord, NULL},
     {0x6060, 0x01, ODT_VAR, &ODObjs.o_6060_modesOfOperation, NULL},
