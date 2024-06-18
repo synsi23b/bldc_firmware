@@ -21,7 +21,7 @@
     OD data initialization of all groups
 *******************************************************************************/
 OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
-    .x1000_deviceType = 0x00060192,
+    .x1000_deviceType = 0xFFFF0192,
     .x1005_COB_ID_SYNCMessage = 0x00000080,
     .x1006_communicationCyclePeriod = 0x00000000,
     .x1007_synchronousWindowLength = 0x00000000,
@@ -203,12 +203,12 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x2000_voltage = 12,
     .x2001_voltageLimit = 6,
     .x2002_velocityLimit = 12,
-    .x2003_currentLimit = 0.2,
-    .x2010_velocityp = 0.5,
+    .x2003_currentLimit = 0x3e4ccccd,
+    .x2010_velocityp = 0x3f000000,
     .x2011_velocityi = 10,
     .x2012_velocityd = 0,
     .x2013_velocityRamp = 300,
-    .x2015_LPFVelocityTF = 0.005,
+    .x2015_LPFVelocityTF = 0x3ba3d70a,
     .x2020_anglep = 20,
     .x2021_anglei = 0,
     .x2022_angled = 0,
@@ -218,7 +218,6 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x2061_currenti = 0,
     .x2062_currentd = 0,
     .x2063_currentRamp = 0,
-    .x2064_currentLimit = 0.2,
     .x2070_torquep = 0,
     .x2071_torquei = 0,
     .x2072_torqued = 0,
@@ -233,7 +232,7 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x60C2_interpolationTimePeriod = {
         .numberOfElements = 0x02
     },
-    .x6502_supportedDriveModes = 0x001F0065
+    .x6502_supportedDriveModes = 0x000000A5
 };
 
 
@@ -292,7 +291,6 @@ typedef struct {
     OD_obj_var_t o_2061_currenti;
     OD_obj_var_t o_2062_currentd;
     OD_obj_var_t o_2063_currentRamp;
-    OD_obj_var_t o_2064_currentLimit;
     OD_obj_var_t o_2070_torquep;
     OD_obj_var_t o_2071_torquei;
     OD_obj_var_t o_2072_torqued;
@@ -1265,11 +1263,6 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2064_currentLimit = {
-        .dataOrig = &OD_RAM.x2064_currentLimit,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
-    },
     .o_2070_torquep = {
         .dataOrig = &OD_RAM.x2070_torquep,
         .attribute = ODA_SDO_RW | ODA_MB,
@@ -1457,7 +1450,6 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x2061, 0x01, ODT_VAR, &ODObjs.o_2061_currenti, NULL},
     {0x2062, 0x01, ODT_VAR, &ODObjs.o_2062_currentd, NULL},
     {0x2063, 0x01, ODT_VAR, &ODObjs.o_2063_currentRamp, NULL},
-    {0x2064, 0x01, ODT_VAR, &ODObjs.o_2064_currentLimit, NULL},
     {0x2070, 0x01, ODT_VAR, &ODObjs.o_2070_torquep, NULL},
     {0x2071, 0x01, ODT_VAR, &ODObjs.o_2071_torquei, NULL},
     {0x2072, 0x01, ODT_VAR, &ODObjs.o_2072_torqued, NULL},

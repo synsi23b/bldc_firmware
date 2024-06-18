@@ -80,7 +80,6 @@ public:
   {
     _motor_state.init(pStatus, pMode);
     _motor_state.set_modechange_cb(&MotorTask::set_mode);
-    _motor_state.set_getmode_cb(&MotorTask::current_mode);
   }
 
   static void update_state();
@@ -95,10 +94,8 @@ public:
     _setmode = mode;
   }
 
-  static State402::OperationMode current_mode()
-  {
-    return _actmode;
-  }
+  static void enable_motor();
+
 private:
   // the foc update loop
   void run();
@@ -106,6 +103,8 @@ private:
   static void hard_init();
   // init function for the entire motorcontrol and simple-foc
   static void motor_init();
+  // run motor homeing if neccessary
+  static void home_motor();
   // specify read angle function for SimpleFoc generic sensor
   static float read_as5048();
   // foc compatible angle sensor setup
@@ -120,7 +119,7 @@ private:
   static float _target;
   syn::Gpio pin_drv_nfault;
   //syn::MailBox_Embos _statechange;
-  static State402::OperationMode _setmode;
-  static State402::OperationMode _actmode;
+  static volatile State402::OperationMode _setmode;
+  static volatile State402::OperationMode _actmode;
   static uint32_t motor_stack[MOTOR_TASK_STACK_SIZE];
 };

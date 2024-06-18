@@ -1,6 +1,6 @@
 [FileInfo]
 FileName=litbldc_eds.eds
-FileVersion=1
+FileVersion=0x00000001
 FileRevision=1
 LastEDS=
 EDSVersion=4.0
@@ -8,8 +8,8 @@ Description=
 CreationTime=10:00AM
 CreationDate=05-31-2024
 CreatedBy=
-ModificationTime=1:38PM
-ModificationDate=06-12-2024
+ModificationTime=1:10PM
+ModificationDate=06-17-2024
 ModifiedBy=
 
 [DeviceInfo]
@@ -60,7 +60,7 @@ ObjectType=0x7
 ;StorageLocation=PERSIST_COMM
 DataType=0x0007
 AccessType=ro
-DefaultValue=0x60192
+DefaultValue=0xFFFF0192
 PDOMapping=0
 
 [1001]
@@ -1832,11 +1832,11 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0007
 AccessType=ro
-DefaultValue=0x001F0065
+DefaultValue=0xA5
 PDOMapping=1
 
 [ManufacturerObjects]
-SupportedObjects=29
+SupportedObjects=28
 1=0x2000
 2=0x2001
 3=0x2002
@@ -1855,17 +1855,16 @@ SupportedObjects=29
 16=0x2061
 17=0x2062
 18=0x2063
-19=0x2064
-20=0x2070
-21=0x2071
-22=0x2072
-23=0x2073
-24=0x2074
-25=0x3000
-26=0x3001
-27=0x3080
-28=0x3081
-29=0x3082
+19=0x2070
+20=0x2071
+21=0x2072
+22=0x2073
+23=0x2074
+24=0x3000
+25=0x3001
+26=0x3080
+27=0x3081
+28=0x3082
 
 [2000]
 ParameterName=voltage
@@ -1900,7 +1899,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0.2
+DefaultValue=0x3e4ccccd
 PDOMapping=0
 
 [2010]
@@ -1909,7 +1908,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0.5
+DefaultValue=0x3f000000
 PDOMapping=0
 
 [2011]
@@ -1945,7 +1944,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0.005
+DefaultValue=0x3ba3d70a
 PDOMapping=0
 
 [2020]
@@ -2027,15 +2026,6 @@ ObjectType=0x7
 DataType=0x0008
 AccessType=rw
 DefaultValue=0
-PDOMapping=0
-
-[2064]
-ParameterName=current limit
-ObjectType=0x7
-;StorageLocation=RAM
-DataType=0x0008
-AccessType=rw
-DefaultValue=0.2
 PDOMapping=0
 
 [2070]

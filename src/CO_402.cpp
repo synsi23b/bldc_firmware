@@ -11,12 +11,12 @@ void State402::init(uint16_t* pStatus, int8_t* pMode)
 {
     _pstatusword = pStatus;
     _pmode = pMode;
-    _controlword = 0;
+    *_pstatusword = 0;
+    _controlword = 0x0;
     _state = Not_Ready_To_Switch_On;
     _mode = No_Mode;
     _mode_old = No_Mode;
     _cb_on_mode_switch = NULL;
-    _cb_get_mode = NULL;
     // get flags for status + mode-display
     //_flagsPDO_stat_mode = syn::CANopenNode::getFlagsPDO(0x1801);
     //_tpdo_state_mode.init(OD_ENTRY_H6061_modesOfOperationDisplay);
@@ -56,6 +56,7 @@ void State402::update(uint16_t controlword, int8_t mode)
         default:
             break;
         }
+        //*_pstatusword = _statusword;
         // syn::CANopenNode::requestTPDO(_flagsPDO_stat_mode, 0);
         //_tpdo_state_mode.trigger();
     }
@@ -63,10 +64,20 @@ void State402::update(uint16_t controlword, int8_t mode)
     {
         printf("new mode %x -> %x\n", _mode, mode);
         _mode = static_cast<OperationMode>(mode);
+        *_pmode = mode;
+        if(is_enabled() || _mode == OperationMode::No_Mode)
+        {
+          if (_mode_old != _mode)
+          {
+             printf("run mode switch");
+             // store the new mode as the current mode
+             _mode_old = _mode;
+             _cb_on_mode_switch(_mode);
+          }
+        }
         // syn::CANopenNode::requestTPDO(_flagsPDO_stat_mode, 0);
         //_tpdo_state_mode.trigger();
     }
-    *_pmode = _cb_get_mode();
 }
 
 void State402::set_modechange_cb(mode_switch_cb_t cb)
@@ -74,20 +85,18 @@ void State402::set_modechange_cb(mode_switch_cb_t cb)
    _cb_on_mode_switch = cb;
 }
 
-void State402::set_getmode_cb(mode_get_cb_t cb)
-{
-  _cb_get_mode = cb;
-}
-
 void State402::set_clr_status_bit(int bitset, int bitclr)
 {
+  uint16_t pstate, nstate;
+  {
     syn::Atomic a;
-    uint16_t state = *_pstatusword;
-    //uint16_t state2 = state;
-    state |= bitset;
-    state &= ~bitclr;
-    *_pstatusword = state;
-    //printf("new state %x -> %x\n", state2, state);
+    pstate = *_pstatusword;
+    nstate = pstate;
+    nstate |= bitset;
+    nstate &= ~bitclr;
+    *_pstatusword = nstate;
+  }
+  printf("new state %x -> %x\n", pstate, nstate);
 }
 
 void State402::on_not_ready_to_switch_on() { set_switch_on_disabled(); }
@@ -155,54 +164,6 @@ void State402::on_operation_enabled()
         is_relative = (((_controlword >> 6) & 1U) == 1U);
         is_halt = (((_controlword >> 8) & 1U) == 1U);
         is_new_setpoint = (((_controlword >> 4) & 1U) == 1U);
-    }
-
-    if (_mode_old != _mode)
-    {
-        printf("run mode switch");
-        // run mode changed, stop previous executer
-        //if (_runner != NULL)
-        //{
-        //    switch (_mode_old)
-        //    {
-        //    case Cyclic_Synchronous_Position:
-        //        // start_sync_pos_mode();
-        //        printf("Joined cyclic_position_mode thread.\n");
-        //        break;
-        //    case Profiled_Position:
-        //        // start_profile_pos_mode();
-        //        printf("Joined profiled_position_mode thread.\n");
-        //        break;
-        //    case Interpolated_Position:
-        //        printf("Joined interpolated_position_mode thread.\n");
-        //        break;
-        //    default:
-        //        break;
-        //    }
-        //    _runner = NULL;
-        //}
-
-        // store the new mode as the current mode
-        _mode_old = _mode;
-        // and start the new running mode, if any
-        _cb_on_mode_switch(_mode);
-        //switch (_mode)
-        //{
-        //case Cyclic_Synchronous_Position:
-        //    // start_sync_pos_mode();
-        //    _runner = &State402::run_cyclic_position_mode;
-        //    break;
-        //case Profiled_Position:
-        //    // start_profile_pos_mode();
-        //    _runner = &State402::run_profiled_position_mode;
-        //    break;
-        //case Interpolated_Position:
-        //    // start_interpolated_pos_mode();
-        //    _runner = &State402::run_interpolated_position_mode;
-        //    break;
-        //default:
-        //    break;
-        //}
     }
 }
 
@@ -405,49 +366,51 @@ void State402::set_target_reached(bool reached)
 //     }
 // }
 
-void State402::setStatusword(InternalState is)
-{
-    static const uint16_t r = SW_Ready_To_Switch_On;
-    static const uint16_t s = SW_Switched_On;
-    static const uint16_t o = SW_Operation_enabled;
-    static const uint16_t f = SW_Fault;
-    static const uint16_t q = SW_Quick_stop;
-    static const uint16_t d = SW_Switch_on_disabled;
+//void State402::setStatusword(InternalState is)
+//{
+//    static const uint16_t r = SW_Ready_To_Switch_On;
+//    static const uint16_t s = SW_Switched_On;
+//    static const uint16_t o = SW_Operation_enabled;
+//    static const uint16_t f = SW_Fault;
+//    static const uint16_t q = SW_Quick_stop;
+//    static const uint16_t d = SW_Switch_on_disabled;
 
-    if (is == _state)
-    {
-        return;
-    }
-    uint16_t *_pstatusword = 0;
+//    if (is == _state)
+//    {
+//        return;
+//    }
+//    uint16_t *_pstatusword = 0;
 
-    switch (is)
-    {
-    case Not_Ready_To_Switch_On:
-        *_pstatusword = q;
-        break;
-    case Switch_On_Disabled:
-        *_pstatusword = (d | q | 0 | 0 | 0 | 0);
-        break;
-    case Ready_To_Switch_On:
-        *_pstatusword = (0 | q | 0 | 0 | 0 | r);
-        break;
-    case Switched_On:
-        *_pstatusword = (0 | q | 0 | 0 | s | r);
-        break;
-    case Operation_Enable:
-        *_pstatusword = (0 | q | 0 | o | s | r);
-        break;
-    case Quick_Stop_Active:
-        *_pstatusword = (0 | 0 | 0 | o | s | r);
-        break;
-    case Fault_Reaction_Active:
-        *_pstatusword = (0 | q | f | o | s | r);
-        break;
-    case Fault:
-        *_pstatusword = (0 | q | f | 0 | 0 | 0);
-        break;
-    default:
-        /// @todo Throw error here.
-        break;
-    }
-}
+//    switch (is)
+//    {
+//    case Not_Ready_To_Switch_On:
+//        *_pstatusword = q;
+//        break;
+//    case Switch_On_Disabled:
+//        *_pstatusword = (d | q | 0 | 0 | 0 | 0);
+//        break;
+//    case Ready_To_Switch_On:
+//        *_pstatusword = (0 | q | 0 | 0 | 0 | r);
+//        break;
+//    case Switched_On:
+//        *_pstatusword = (0 | q | 0 | 0 | s | r);
+//        break;
+//    case Operation_Enable:
+//        *_pstatusword = (0 | q | 0 | o | s | r);
+//        break;
+//    case Quick_Stop_Active:
+//        *_pstatusword = (0 | 0 | 0 | o | s | r);
+//        break;
+//    case Fault_Reaction_Active:
+//        *_pstatusword = (0 | q | f | o | s | r);
+//        break;
+//    case Fault:
+//        *_pstatusword = (0 | q | f | 0 | 0 | 0);
+//        break;
+//    default:
+//        /// @todo Throw error here.
+//        while(true)
+//          ;
+//        break;
+//    }
+//}

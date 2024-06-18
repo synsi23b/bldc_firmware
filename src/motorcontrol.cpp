@@ -16,11 +16,24 @@ Driver8311p MotorTask::_foc_driver;
 State402 MotorTask::_motor_state;
 BLDCMotor* MotorTask::_pfoc_motor;
 float MotorTask::_target;
-State402::OperationMode MotorTask::_setmode;
-State402::OperationMode MotorTask::_actmode;
+volatile State402::OperationMode MotorTask::_setmode;
+volatile State402::OperationMode MotorTask::_actmode;
 uint32_t MotorTask::motor_stack[MOTOR_TASK_STACK_SIZE];
 
 Print serial_out;
+
+static void DEBUG_ONCE(const char* msg)
+{
+#ifndef NDEBUG
+  static const char* DEBUG_ONCE_CHECK = 0;
+
+  if(DEBUG_ONCE_CHECK != msg)
+  {
+    DEBUG_ONCE_CHECK = msg;
+    printf(msg);
+  }
+#endif
+}
 
 
 MotorTask::MotorTask() : syn::Thread("Mot", SYN_OS_PRIO_HIGHEST, MOTOR_TASK_STACK_SIZE, motor_stack) {
@@ -247,68 +260,102 @@ void MotorTask::motor_init()
   //  _actmode = _setmode;
   //  break;
   default:
+    printf("init unknown mode %d\n", _setmode);
     _actmode = State402::OperationMode::No_Mode;
   }
-  
+}
 
+void MotorTask::home_motor() 
+{
   if(_actmode != State402::No_Mode && _setmode == _actmode)
   {
-    // check if we can skip this if the motor is already homed and the config stored
     _pfoc_motor->init();
+    // check if we can skip this if the motor is already homed and the config stored  
     _pfoc_motor->initFOC();
   }
 }
 
 void MotorTask::update_state()
 {
-  syn::CANopenNode::lock_OD();
-  _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
-  if(_actmode == State402::OperationMode::Profiled_Position)
-    set_target(OD_RAM.x607A_targetPosition / 1000.0);
-  else if(_actmode == State402::OperationMode::Profiled_Velocity)
-    set_target(OD_RAM.x60FF_targetVelocity / 1000.0);
-  OD_RAM.x6064_positionActualValue = _pfoc_motor->shaft_angle * 1000.0;
-  OD_RAM.x606C_velocityActualValue = _pfoc_motor->shaft_velocity * 1000.0;
-  syn::CANopenNode::unlock_OD();
+  if(_motor_state.is_enabled())
+  {
+    syn::CANopenNode::lock_OD();
+    _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
+    if(_actmode == State402::OperationMode::Profiled_Position)
+      set_target(OD_RAM.x607A_targetPosition / 1000.0);
+    else if(_actmode == State402::OperationMode::Profiled_Velocity)
+      set_target(OD_RAM.x60FF_targetVelocity / 1000.0);
+    OD_RAM.x6064_positionActualValue = _pfoc_motor->shaft_angle * 1000.0;
+    OD_RAM.x606C_velocityActualValue = _pfoc_motor->shaft_velocity * 1000.0;
+    syn::CANopenNode::unlock_OD();
+  }
+  else
+  {
+    _foc_angle_sense.update();
+    int32_t angle = _foc_angle_sense.getAngle() * 1000.0;
+    int32_t veloc = _foc_angle_sense.getVelocity() * 1000.0;
+    syn::CANopenNode::lock_OD();
+    _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
+    OD_RAM.x6064_positionActualValue = angle;
+    OD_RAM.x606C_velocityActualValue = veloc;
+    syn::CANopenNode::unlock_OD();
+  }
 }
 
 void MotorTask::run()
 {
+  DEBUG_ONCE("MOT_run\n");
   SimpleFOCDebug::enable(&serial_out);
+  hard_init();
+
   sleep(1000);
 
   while(_setmode == State402::No_Mode)
   {
+    DEBUG_ONCE("MOT_no_mode\n");
     sleep(1);
   }
 
+  DEBUG_ONCE("MOT_mode_sel\n");
   {
     syn::Gpio led_nfault('a', 3);
     led_nfault.mode(syn::Gpio::in_pullup);
     led_nfault.set();
   }
+
   while(true)
   {
     while(_setmode == State402::No_Mode)
     {
+      DEBUG_ONCE("MOT_no_mode\n");
       sleep(1);
     }
 
+    DEBUG_ONCE("MOT_init\n");
     motor_init();
 
-    if(_pfoc_motor != NULL)
+    while(!_motor_state.is_enabled())
     {
-      while(_setmode == _actmode)
-      {
-        _pfoc_motor->loopFOC();
-        _pfoc_motor->move(_target);
-        usleep(100);
-      }
-      _pfoc_motor->disable();
-      if(_setmode == State402::No_Mode)
-      {
-        _actmode = State402::No_Mode;
-      }
+      DEBUG_ONCE("MOT_wait_enable\n");
+      sleep(1);
+    }
+
+    DEBUG_ONCE("MOT_home\n");
+    home_motor();
+
+    DEBUG_ONCE("MOT_loop\n");
+    while(_motor_state.is_enabled())
+    {
+      _pfoc_motor->loopFOC();
+      _pfoc_motor->move(_target);
+      usleep(100);
+    }
+
+    DEBUG_ONCE("MOT_disable\n");
+    _pfoc_motor->disable();
+    if(_setmode == State402::No_Mode)
+    {
+      _actmode = State402::No_Mode;
     }
   }
 }

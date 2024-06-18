@@ -22,6 +22,19 @@
 class State402
 {
 public:
+  enum InternalState
+  {
+    Unknown = 0,
+    Start = 0,
+    Not_Ready_To_Switch_On = 1,
+    Switch_On_Disabled = 2,
+    Ready_To_Switch_On = 3,
+    Switched_On = 4,
+    Operation_Enable = 5,
+    Quick_Stop_Active = 6,
+    Fault_Reaction_Active = 7,
+    Fault = 8,
+  };
   enum StatusWord
   {
     SW_Ready_To_Switch_On = (1 << 0),
@@ -60,6 +73,7 @@ public:
     CW_Manufacturer_specific3 = 14,
     CW_Manufacturer_specific4 = 15,
   };
+
   enum OperationMode
   {
     No_Mode = 0,
@@ -74,30 +88,16 @@ public:
     Cyclic_Synchronous_Velocity = 9,
     Cyclic_Synchronous_Torque = 10,
   };
-  enum InternalState
-  {
-    Unknown = 0,
-    Start = 0,
-    Not_Ready_To_Switch_On = 1,
-    Switch_On_Disabled = 2,
-    Ready_To_Switch_On = 3,
-    Switched_On = 4,
-    Operation_Enable = 5,
-    Quick_Stop_Active = 6,
-    Fault_Reaction_Active = 7,
-    Fault = 8,
-  };
 
   typedef void (*mode_switch_cb_t)(OperationMode);
   typedef OperationMode (*mode_get_cb_t)();
 
   State402();
   void init(uint16_t* pStatus, int8_t* pMode);
-
-  void update(uint16_t controlword, int8_t operation_mode);
-
   void set_modechange_cb(mode_switch_cb_t cb);
   void set_getmode_cb(mode_get_cb_t cb);
+
+  void update(uint16_t controlword, int8_t operation_mode);
 
   uint16_t getStatusword() const { return *_pstatusword; };
   InternalState getState() const { return _state; };
@@ -106,8 +106,13 @@ public:
   // set the target reached bits in the state display word
   // I checked this only for profiled position mode, (mode specific bits!!)
   void set_target_reached(bool reached);
+
+  bool is_enabled()
+  {
+    return _state == InternalState::Operation_Enable;
+  }
 private:
-  void setStatusword(InternalState is);
+  //void setStatusword(InternalState is);
   void on_not_ready_to_switch_on();
   void on_switch_on_disabled();
   void on_ready_to_switch_on();
@@ -141,7 +146,6 @@ private:
   int8_t* _pmode;
   // callback if mode is switched
   mode_switch_cb_t _cb_on_mode_switch;
-  mode_get_cb_t _cb_get_mode;
   //syn::CANopenNode::TPDOtrigger _tpdo_state_mode;
   uint16_t _controlword;
   InternalState _state;
