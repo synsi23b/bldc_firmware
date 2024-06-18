@@ -102,7 +102,7 @@ private:
   // init function for hardware and whatever needs to init just once
   static void hard_init();
   // init function for the entire motorcontrol and simple-foc
-  static void motor_init();
+  static bool motor_init();
   // run motor homeing if neccessary
   static void home_motor();
   // specify read angle function for SimpleFoc generic sensor

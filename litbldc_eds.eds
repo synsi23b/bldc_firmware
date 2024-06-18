@@ -8,8 +8,8 @@ Description=
 CreationTime=10:00AM
 CreationDate=05-31-2024
 CreatedBy=
-ModificationTime=1:10PM
-ModificationDate=06-17-2024
+ModificationTime=6:37PM
+ModificationDate=06-18-2024
 ModifiedBy=
 
 [DeviceInfo]
@@ -1872,7 +1872,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=12
+DefaultValue=12000
 PDOMapping=0
 
 [2001]
@@ -1881,7 +1881,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=6
+DefaultValue=6000
 PDOMapping=0
 
 [2002]
@@ -1890,7 +1890,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=12
+DefaultValue=12000
 PDOMapping=0
 
 [2003]
@@ -1899,7 +1899,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0x3e4ccccd
+DefaultValue=200
 PDOMapping=0
 
 [2010]
@@ -1908,7 +1908,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0x3f000000
+DefaultValue=500
 PDOMapping=0
 
 [2011]
@@ -1917,7 +1917,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=10
+DefaultValue=10000
 PDOMapping=0
 
 [2012]
@@ -1944,7 +1944,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=0x3ba3d70a
+DefaultValue=5
 PDOMapping=0
 
 [2020]
@@ -1953,7 +1953,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=20
+DefaultValue=20000
 PDOMapping=0
 
 [2021]
@@ -1980,7 +1980,7 @@ ObjectType=0x7
 ;StorageLocation=RAM
 DataType=0x0008
 AccessType=rw
-DefaultValue=1000000
+DefaultValue=1000000000
 PDOMapping=0
 
 [2025]

@@ -15,7 +15,7 @@
         <ProfileTechnology>CANopen</ProfileTechnology>
       </ISO15745Reference>
     </ProfileHeader>
-    <ProfileBody xmlns:q1="http://www.canopen.org/xml/1.1" xsi:type="q1:ProfileBody_Device_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModifiedBy="" fileModificationDate="2024-06-17" fileModificationTime="13:10:26.6073647+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
+    <ProfileBody xmlns:q1="http://www.canopen.org/xml/1.1" xsi:type="q1:ProfileBody_Device_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModifiedBy="" fileModificationDate="2024-06-18" fileModificationTime="18:37:47.2324990+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
       <q1:DeviceIdentity>
         <q1:vendorName>leap in time GmbH</q1:vendorName>
         <q1:vendorID>0x6c656170</q1:vendorID>
@@ -1849,37 +1849,37 @@
             <q1:defaultValue value="0x00000000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2000" access="readWrite">
-            <label lang="en">voltage</label>
+            <description lang="en">in millivolt</description>
             <REAL />
-            <q1:defaultValue value="12" />
+            <q1:defaultValue value="12000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2001" access="readWrite">
-            <label lang="en">voltage limit</label>
+            <description lang="en">in millivolt</description>
             <REAL />
-            <q1:defaultValue value="6" />
+            <q1:defaultValue value="6000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2002" access="readWrite">
-            <label lang="en">velocity limit</label>
+            <description lang="en">in millirad</description>
             <REAL />
-            <q1:defaultValue value="12" />
+            <q1:defaultValue value="12000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2003" access="readWrite">
-            <label lang="en">current limit</label>
+            <description lang="en">in milliamps</description>
             <REAL />
-            <q1:defaultValue value="0x3e4ccccd" />
+            <q1:defaultValue value="200" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2010" access="readWrite">
-            <label lang="en">velocity p</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
-            <q1:defaultValue value="0x3f000000" />
+            <q1:defaultValue value="500" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2011" access="readWrite">
-            <label lang="en">velocity i</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
-            <q1:defaultValue value="10" />
+            <q1:defaultValue value="10000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2012" access="readWrite">
-            <label lang="en">velocity d</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
@@ -1889,77 +1889,77 @@
             <q1:defaultValue value="300" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2015" access="readWrite">
-            <label lang="en">LPF velocity TF</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
-            <q1:defaultValue value="0x3ba3d70a" />
+            <q1:defaultValue value="5" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2020" access="readWrite">
-            <label lang="en">angle p</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
-            <q1:defaultValue value="20" />
+            <q1:defaultValue value="20000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2021" access="readWrite">
-            <label lang="en">angle i</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2022" access="readWrite">
-            <label lang="en">angle d</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2023" access="readWrite">
-            <label lang="en">angle ramp</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
-            <q1:defaultValue value="1000000" />
+            <q1:defaultValue value="1000000000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2025" access="readWrite">
-            <label lang="en">LPF angle TF</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2060" access="readWrite">
-            <label lang="en">current p</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2061" access="readWrite">
-            <label lang="en">current i</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2062" access="readWrite">
-            <label lang="en">current d</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2063" access="readWrite">
-            <label lang="en">current ramp</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2070" access="readWrite">
-            <label lang="en">torque p</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2071" access="readWrite">
-            <label lang="en">torque i</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2072" access="readWrite">
-            <label lang="en">torque d</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2073" access="readWrite">
-            <label lang="en">torque ramp</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2074" access="readWrite">
-            <label lang="en">torque limit</label>
+            <description lang="en">divided by 1000</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
@@ -1969,7 +1969,7 @@
             <q1:defaultValue value="7" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_3001" access="readWrite">
-            <label lang="en">motor resistance</label>
+            <description lang="en">milli ohm</description>
             <REAL />
             <q1:defaultValue value="100" />
           </q1:parameter>
@@ -1979,12 +1979,12 @@
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_3081" access="readWrite">
-            <label lang="en">motor sensor offset</label>
+            <description lang="en">in millirad</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_3082" access="readWrite">
-            <label lang="en">motor zero electric angle</label>
+            <description lang="en">in millirad</description>
             <REAL />
             <q1:defaultValue value="0" />
           </q1:parameter>
@@ -2114,7 +2114,7 @@
         <ProfileTechnology>CANopen</ProfileTechnology>
       </ISO15745Reference>
     </ProfileHeader>
-    <ProfileBody xmlns:q2="http://www.canopen.org/xml/1.1" xsi:type="q2:ProfileBody_CommunicationNetwork_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModificationDate="2024-06-17" fileModificationTime="13:10:26.6073647+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
+    <ProfileBody xmlns:q2="http://www.canopen.org/xml/1.1" xsi:type="q2:ProfileBody_CommunicationNetwork_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModificationDate="2024-06-18" fileModificationTime="18:37:47.2324990+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
       <ApplicationLayers>
         <q2:CANopenObjectList>
           <CANopenObject index="1000" name="Device type" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_1000" />

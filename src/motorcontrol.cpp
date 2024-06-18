@@ -191,11 +191,11 @@ void MotorTask::hard_init()
 
   // initialize the driver
   _foc_driver.pwm_frequency = 20000;
-  _foc_driver.voltage_power_supply = OD_RAM.x2000_voltage;
-  _foc_driver.voltage_limit = OD_RAM.x2001_voltageLimit;
+  _foc_driver.voltage_power_supply = 12.0;
+  //_foc_driver.voltage_power_supply = OD_RAM.x2000_voltage / 1000.0;
+  //_foc_driver.voltage_limit = OD_RAM.x2001_voltageLimit / 1000.0;
   if(!_foc_driver.init())
   {
-    
     while(1)
     {
       printf("Failed to init foc driver");
@@ -204,43 +204,9 @@ void MotorTask::hard_init()
   }
 }
 
-void MotorTask::motor_init()
+bool MotorTask::motor_init()
 {
-  if(_pfoc_motor != NULL)
-    delete _pfoc_motor;
-  _pfoc_motor = new BLDCMotor(OD_RAM.x3000_motorPoles);
-
-  _foc_driver.voltage_power_supply = OD_RAM.x2000_voltage;
-  _foc_driver.voltage_limit = OD_RAM.x2001_voltageLimit;
-  // initialize and link the motor
-  _pfoc_motor->linkSensor(&_foc_angle_sense);
-  _pfoc_motor->linkDriver(&_foc_driver);
-  //foc_motor.linkCurrentSense();
-
-  // select modulation mode
-  _pfoc_motor->foc_modulation = FOCModulationType::SpaceVectorPWM;
-  // if the sensor is already initialized, copy values here
-  _pfoc_motor->sensor_direction = (Direction)OD_RAM.x3080_motorSensorDirection;
-  _pfoc_motor->sensor_offset = OD_RAM.x3081_motorSensorOffset;
-
-  // set the motor PIDs and Limits
-  _pfoc_motor->voltage_limit = OD_RAM.x2001_voltageLimit;
-  _pfoc_motor->current_limit = OD_RAM.x2003_currentLimit;
-  _pfoc_motor->velocity_limit = OD_RAM.x2002_velocityLimit;
-
-  _pfoc_motor->PID_velocity.P = OD_RAM.x2010_velocityp;
-  _pfoc_motor->PID_velocity.I = OD_RAM.x2011_velocityi;
-  _pfoc_motor->PID_velocity.D = OD_RAM.x2012_velocityd;
-  _pfoc_motor->PID_velocity.output_ramp = OD_RAM.x2013_velocityRamp;
-  _pfoc_motor->LPF_velocity.Tf = OD_RAM.x2015_LPFVelocityTF;
-
-  _pfoc_motor->P_angle.P = OD_RAM.x2020_anglep;
-  _pfoc_motor->P_angle.I = OD_RAM.x2021_anglei;
-  _pfoc_motor->P_angle.D = OD_RAM.x2022_angled;
-  _pfoc_motor->P_angle.output_ramp = OD_RAM.x2023_angleRamp;
-  _pfoc_motor->LPF_angle.Tf = OD_RAM.x2025_LPFAngleTF;
-
-  // set control loop type to be used
+  MotionControlType new_mode;
   switch(_setmode)
   {
   //case State402::OperationMode::Velocity:
@@ -248,11 +214,11 @@ void MotorTask::motor_init()
   //  _actmode = _setmode;
   //  break;
   case State402::OperationMode::Profiled_Velocity:
-    _pfoc_motor->controller = MotionControlType::velocity;
+    new_mode = MotionControlType::velocity;
     _actmode = _setmode;
     break;
   case State402::OperationMode::Profiled_Position:
-    _pfoc_motor->controller = MotionControlType::angle;
+    new_mode = MotionControlType::angle;
     _actmode = _setmode;
     break;
   //case State402::OperationMode::Profiled_Torque:
@@ -263,6 +229,71 @@ void MotorTask::motor_init()
     printf("init unknown mode %d\n", _setmode);
     _actmode = State402::OperationMode::No_Mode;
   }
+
+  if(_actmode == State402::OperationMode::No_Mode)
+    return false;
+
+  if(_pfoc_motor != NULL)
+    delete _pfoc_motor;
+  // initialize and link the motor
+  _pfoc_motor = new BLDCMotor(OD_RAM.x3000_motorPoles);
+  _pfoc_motor->linkSensor(&_foc_angle_sense);
+  _pfoc_motor->linkDriver(&_foc_driver);
+  //foc_motor.linkCurrentSense();
+  // set control loop type to be used
+  _pfoc_motor->controller = new_mode;
+
+  // controller configuration based on the control type 
+  // velocity PID controller parameters
+  // default P=0.5 I = 10 D =0
+  //_pfoc_motor->PID_velocity.P = 0.2;
+  //_pfoc_motor->PID_velocity.I = 20;
+  //_pfoc_motor->PID_velocity.D = 0.001;
+  //// jerk control using voltage voltage ramp
+  //// default value is 300 volts per sec  ~ 0.3V per millisecond
+  //_pfoc_motor->PID_velocity.output_ramp = 300;
+
+  //// velocity low pass filtering
+  //// default 5ms - try different values to see what is the best. 
+  //// the lower the less filtered
+  //_pfoc_motor->LPF_velocity.Tf = 0.01;
+
+  //// angle P controller -  default P=20
+  //_pfoc_motor->P_angle.P = 20;
+
+  ////  maximal velocity of the position control
+  //// default 20
+  //_pfoc_motor->velocity_limit = 4;
+  //// default voltage_power_supply
+  //_pfoc_motor->voltage_limit = 6;
+
+  // setup running parameters
+  _foc_driver.voltage_power_supply = OD_RAM.x2000_voltage / 1000.0;
+  _foc_driver.voltage_limit = OD_RAM.x2001_voltageLimit / 1000.0;
+  
+  // select modulation mode
+  _pfoc_motor->foc_modulation = FOCModulationType::SpaceVectorPWM;
+  // if the sensor is already initialized, copy values here
+  _pfoc_motor->sensor_direction = (Direction)OD_RAM.x3080_motorSensorDirection;
+  _pfoc_motor->sensor_offset = OD_RAM.x3081_motorSensorOffset / 1000.0;
+
+  // set the motor PIDs and Limits
+  _pfoc_motor->voltage_limit = OD_RAM.x2001_voltageLimit / 1000.0;
+  _pfoc_motor->current_limit = OD_RAM.x2003_currentLimit / 1000.0;
+  _pfoc_motor->velocity_limit = OD_RAM.x2002_velocityLimit / 1000.0;
+
+  _pfoc_motor->PID_velocity.P = OD_RAM.x2010_velocityp / 1000.0;
+  _pfoc_motor->PID_velocity.I = OD_RAM.x2011_velocityi / 1000.0;
+  _pfoc_motor->PID_velocity.D = OD_RAM.x2012_velocityd / 1000.0;
+  _pfoc_motor->PID_velocity.output_ramp = OD_RAM.x2013_velocityRamp;
+  _pfoc_motor->LPF_velocity.Tf = OD_RAM.x2015_LPFVelocityTF / 1000.0;
+
+  _pfoc_motor->P_angle.P = OD_RAM.x2020_anglep / 1000.0;
+  _pfoc_motor->P_angle.I = OD_RAM.x2021_anglei / 1000.0;
+  _pfoc_motor->P_angle.D = OD_RAM.x2022_angled / 1000.0;
+  _pfoc_motor->P_angle.output_ramp = OD_RAM.x2023_angleRamp / 1000.0;
+  _pfoc_motor->LPF_angle.Tf = OD_RAM.x2025_LPFAngleTF / 1000.0;
+  return true;
 }
 
 void MotorTask::home_motor() 
@@ -272,6 +303,11 @@ void MotorTask::home_motor()
     _pfoc_motor->init();
     // check if we can skip this if the motor is already homed and the config stored  
     _pfoc_motor->initFOC();
+    
+    // copy new values to OD
+    OD_RAM.x3080_motorSensorDirection = (uint8_t)_pfoc_motor->sensor_direction;
+    OD_RAM.x3081_motorSensorOffset = _pfoc_motor->sensor_offset * 1000.0;
+    //OD_RAM.x3082_motorZeroElectricAngle = _pfoc_motor->se
   }
 }
 
@@ -305,34 +341,31 @@ void MotorTask::update_state()
 void MotorTask::run()
 {
   DEBUG_ONCE("MOT_run\n");
-  SimpleFOCDebug::enable(&serial_out);
-  hard_init();
-
-  sleep(1000);
-
-  while(_setmode == State402::No_Mode)
-  {
-    DEBUG_ONCE("MOT_no_mode\n");
-    sleep(1);
-  }
-
-  DEBUG_ONCE("MOT_mode_sel\n");
   {
     syn::Gpio led_nfault('a', 3);
     led_nfault.mode(syn::Gpio::in_pullup);
     led_nfault.set();
   }
 
+  SimpleFOCDebug::enable(&serial_out);
+  hard_init();
+  sleep(1000);
   while(true)
   {
-    while(_setmode == State402::No_Mode)
+    State402::OperationMode prev_mode = State402::No_Mode;
+    while(true)
     {
-      DEBUG_ONCE("MOT_no_mode\n");
-      sleep(1);
-    }
+      while(_setmode == prev_mode)
+      {
+        DEBUG_ONCE("MOT_no_mode\n");
+        sleep(1);
+      }
+      prev_mode = _setmode;
 
-    DEBUG_ONCE("MOT_init\n");
-    motor_init();
+      DEBUG_ONCE("MOT_init\n");
+      if(motor_init())
+        break;
+    }
 
     while(!_motor_state.is_enabled())
     {
