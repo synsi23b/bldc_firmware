@@ -16,7 +16,7 @@
 
         Created:      31/05/2024 10:00:00
         Created By:   
-        Modified:     18/06/2024 18:36:58
+        Modified:     19/06/2024 15:57:11
         Modified By:  
 
     Device Info:
@@ -43,7 +43,7 @@
 #define OD_CNT_HB_PROD 1
 #define OD_CNT_SDO_SRV 1
 #define OD_CNT_SDO_CLI 1
-#define OD_CNT_RPDO 4
+#define OD_CNT_RPDO 2
 #define OD_CNT_TPDO 4
 
 
@@ -94,18 +94,6 @@ typedef struct {
         uint16_t eventTimer;
     } x1401_RPDOCommunicationParameter;
     struct {
-        uint8_t highestSub_indexSupported;
-        uint32_t COB_IDUsedByRPDO;
-        uint8_t transmissionType;
-        uint16_t eventTimer;
-    } x1402_RPDOCommunicationParameter;
-    struct {
-        uint8_t highestSub_indexSupported;
-        uint32_t COB_IDUsedByRPDO;
-        uint8_t transmissionType;
-        uint16_t eventTimer;
-    } x1403_RPDOCommunicationParameter;
-    struct {
         uint8_t numberOfMappedApplicationObjectsInPDO;
         uint32_t applicationObject1;
         uint32_t applicationObject2;
@@ -127,28 +115,6 @@ typedef struct {
         uint32_t applicationObject7;
         uint32_t applicationObject8;
     } x1601_RPDOMappingParameter;
-    struct {
-        uint8_t numberOfMappedApplicationObjectsInPDO;
-        uint32_t applicationObject1;
-        uint32_t applicationObject2;
-        uint32_t applicationObject3;
-        uint32_t applicationObject4;
-        uint32_t applicationObject5;
-        uint32_t applicationObject6;
-        uint32_t applicationObject7;
-        uint32_t applicationObject8;
-    } x1602_RPDOMappingParameter;
-    struct {
-        uint8_t numberOfMappedApplicationObjectsInPDO;
-        uint32_t applicationObject1;
-        uint32_t applicationObject2;
-        uint32_t applicationObject3;
-        uint32_t applicationObject4;
-        uint32_t applicationObject5;
-        uint32_t applicationObject6;
-        uint32_t applicationObject7;
-        uint32_t applicationObject8;
-    } x1603_RPDOMappingParameter;
     struct {
         uint8_t highestSub_indexSupported;
         uint32_t COB_IDUsedByTPDO;
@@ -262,9 +228,9 @@ typedef struct {
     float32_t x2073_torqueRamp;
     float32_t x2074_torqueLimit;
     uint8_t x3000_motorPoles;
-    float32_t x3001_motorResistance;
+    uint16_t x3001_motorResistance;
     int8_t x3080_motorSensorDirection;
-    float32_t x3081_motorSensorOffset;
+    int16_t x3081_motorSensorOffset;
     float32_t x3082_motorZeroElectricAngle;
     uint16_t x6040_controlWord;
     uint16_t x6041_statusWord;
@@ -322,61 +288,57 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H1280 &OD->list[15]
 #define OD_ENTRY_H1400 &OD->list[16]
 #define OD_ENTRY_H1401 &OD->list[17]
-#define OD_ENTRY_H1402 &OD->list[18]
-#define OD_ENTRY_H1403 &OD->list[19]
-#define OD_ENTRY_H1600 &OD->list[20]
-#define OD_ENTRY_H1601 &OD->list[21]
-#define OD_ENTRY_H1602 &OD->list[22]
-#define OD_ENTRY_H1603 &OD->list[23]
-#define OD_ENTRY_H1800 &OD->list[24]
-#define OD_ENTRY_H1801 &OD->list[25]
-#define OD_ENTRY_H1802 &OD->list[26]
-#define OD_ENTRY_H1803 &OD->list[27]
-#define OD_ENTRY_H1A00 &OD->list[28]
-#define OD_ENTRY_H1A01 &OD->list[29]
-#define OD_ENTRY_H1A02 &OD->list[30]
-#define OD_ENTRY_H1A03 &OD->list[31]
-#define OD_ENTRY_H2000 &OD->list[32]
-#define OD_ENTRY_H2001 &OD->list[33]
-#define OD_ENTRY_H2002 &OD->list[34]
-#define OD_ENTRY_H2003 &OD->list[35]
-#define OD_ENTRY_H2010 &OD->list[36]
-#define OD_ENTRY_H2011 &OD->list[37]
-#define OD_ENTRY_H2012 &OD->list[38]
-#define OD_ENTRY_H2013 &OD->list[39]
-#define OD_ENTRY_H2015 &OD->list[40]
-#define OD_ENTRY_H2020 &OD->list[41]
-#define OD_ENTRY_H2021 &OD->list[42]
-#define OD_ENTRY_H2022 &OD->list[43]
-#define OD_ENTRY_H2023 &OD->list[44]
-#define OD_ENTRY_H2025 &OD->list[45]
-#define OD_ENTRY_H2060 &OD->list[46]
-#define OD_ENTRY_H2061 &OD->list[47]
-#define OD_ENTRY_H2062 &OD->list[48]
-#define OD_ENTRY_H2063 &OD->list[49]
-#define OD_ENTRY_H2070 &OD->list[50]
-#define OD_ENTRY_H2071 &OD->list[51]
-#define OD_ENTRY_H2072 &OD->list[52]
-#define OD_ENTRY_H2073 &OD->list[53]
-#define OD_ENTRY_H2074 &OD->list[54]
-#define OD_ENTRY_H3000 &OD->list[55]
-#define OD_ENTRY_H3001 &OD->list[56]
-#define OD_ENTRY_H3080 &OD->list[57]
-#define OD_ENTRY_H3081 &OD->list[58]
-#define OD_ENTRY_H3082 &OD->list[59]
-#define OD_ENTRY_H6040 &OD->list[60]
-#define OD_ENTRY_H6041 &OD->list[61]
-#define OD_ENTRY_H6060 &OD->list[62]
-#define OD_ENTRY_H6061 &OD->list[63]
-#define OD_ENTRY_H6064 &OD->list[64]
-#define OD_ENTRY_H606C &OD->list[65]
-#define OD_ENTRY_H607A &OD->list[66]
-#define OD_ENTRY_H6081 &OD->list[67]
-#define OD_ENTRY_H6083 &OD->list[68]
-#define OD_ENTRY_H6098 &OD->list[69]
-#define OD_ENTRY_H60C2 &OD->list[70]
-#define OD_ENTRY_H60FF &OD->list[71]
-#define OD_ENTRY_H6502 &OD->list[72]
+#define OD_ENTRY_H1600 &OD->list[18]
+#define OD_ENTRY_H1601 &OD->list[19]
+#define OD_ENTRY_H1800 &OD->list[20]
+#define OD_ENTRY_H1801 &OD->list[21]
+#define OD_ENTRY_H1802 &OD->list[22]
+#define OD_ENTRY_H1803 &OD->list[23]
+#define OD_ENTRY_H1A00 &OD->list[24]
+#define OD_ENTRY_H1A01 &OD->list[25]
+#define OD_ENTRY_H1A02 &OD->list[26]
+#define OD_ENTRY_H1A03 &OD->list[27]
+#define OD_ENTRY_H2000 &OD->list[28]
+#define OD_ENTRY_H2001 &OD->list[29]
+#define OD_ENTRY_H2002 &OD->list[30]
+#define OD_ENTRY_H2003 &OD->list[31]
+#define OD_ENTRY_H2010 &OD->list[32]
+#define OD_ENTRY_H2011 &OD->list[33]
+#define OD_ENTRY_H2012 &OD->list[34]
+#define OD_ENTRY_H2013 &OD->list[35]
+#define OD_ENTRY_H2015 &OD->list[36]
+#define OD_ENTRY_H2020 &OD->list[37]
+#define OD_ENTRY_H2021 &OD->list[38]
+#define OD_ENTRY_H2022 &OD->list[39]
+#define OD_ENTRY_H2023 &OD->list[40]
+#define OD_ENTRY_H2025 &OD->list[41]
+#define OD_ENTRY_H2060 &OD->list[42]
+#define OD_ENTRY_H2061 &OD->list[43]
+#define OD_ENTRY_H2062 &OD->list[44]
+#define OD_ENTRY_H2063 &OD->list[45]
+#define OD_ENTRY_H2070 &OD->list[46]
+#define OD_ENTRY_H2071 &OD->list[47]
+#define OD_ENTRY_H2072 &OD->list[48]
+#define OD_ENTRY_H2073 &OD->list[49]
+#define OD_ENTRY_H2074 &OD->list[50]
+#define OD_ENTRY_H3000 &OD->list[51]
+#define OD_ENTRY_H3001 &OD->list[52]
+#define OD_ENTRY_H3080 &OD->list[53]
+#define OD_ENTRY_H3081 &OD->list[54]
+#define OD_ENTRY_H3082 &OD->list[55]
+#define OD_ENTRY_H6040 &OD->list[56]
+#define OD_ENTRY_H6041 &OD->list[57]
+#define OD_ENTRY_H6060 &OD->list[58]
+#define OD_ENTRY_H6061 &OD->list[59]
+#define OD_ENTRY_H6064 &OD->list[60]
+#define OD_ENTRY_H606C &OD->list[61]
+#define OD_ENTRY_H607A &OD->list[62]
+#define OD_ENTRY_H6081 &OD->list[63]
+#define OD_ENTRY_H6083 &OD->list[64]
+#define OD_ENTRY_H6098 &OD->list[65]
+#define OD_ENTRY_H60C2 &OD->list[66]
+#define OD_ENTRY_H60FF &OD->list[67]
+#define OD_ENTRY_H6502 &OD->list[68]
 
 
 /*******************************************************************************
@@ -400,61 +362,57 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H1280_SDOClientParameter &OD->list[15]
 #define OD_ENTRY_H1400_RPDOCommunicationParameter &OD->list[16]
 #define OD_ENTRY_H1401_RPDOCommunicationParameter &OD->list[17]
-#define OD_ENTRY_H1402_RPDOCommunicationParameter &OD->list[18]
-#define OD_ENTRY_H1403_RPDOCommunicationParameter &OD->list[19]
-#define OD_ENTRY_H1600_RPDOMappingParameter &OD->list[20]
-#define OD_ENTRY_H1601_RPDOMappingParameter &OD->list[21]
-#define OD_ENTRY_H1602_RPDOMappingParameter &OD->list[22]
-#define OD_ENTRY_H1603_RPDOMappingParameter &OD->list[23]
-#define OD_ENTRY_H1800_TPDOCommunicationParameter &OD->list[24]
-#define OD_ENTRY_H1801_TPDOCommunicationParameter &OD->list[25]
-#define OD_ENTRY_H1802_TPDOCommunicationParameter &OD->list[26]
-#define OD_ENTRY_H1803_TPDOCommunicationParameter &OD->list[27]
-#define OD_ENTRY_H1A00_TPDOMappingParameter &OD->list[28]
-#define OD_ENTRY_H1A01_TPDOMappingParameter &OD->list[29]
-#define OD_ENTRY_H1A02_TPDOMappingParameter &OD->list[30]
-#define OD_ENTRY_H1A03_TPDOMappingParameter &OD->list[31]
-#define OD_ENTRY_H2000_voltage &OD->list[32]
-#define OD_ENTRY_H2001_voltageLimit &OD->list[33]
-#define OD_ENTRY_H2002_velocityLimit &OD->list[34]
-#define OD_ENTRY_H2003_currentLimit &OD->list[35]
-#define OD_ENTRY_H2010_velocityp &OD->list[36]
-#define OD_ENTRY_H2011_velocityi &OD->list[37]
-#define OD_ENTRY_H2012_velocityd &OD->list[38]
-#define OD_ENTRY_H2013_velocityRamp &OD->list[39]
-#define OD_ENTRY_H2015_LPFVelocityTF &OD->list[40]
-#define OD_ENTRY_H2020_anglep &OD->list[41]
-#define OD_ENTRY_H2021_anglei &OD->list[42]
-#define OD_ENTRY_H2022_angled &OD->list[43]
-#define OD_ENTRY_H2023_angleRamp &OD->list[44]
-#define OD_ENTRY_H2025_LPFAngleTF &OD->list[45]
-#define OD_ENTRY_H2060_currentp &OD->list[46]
-#define OD_ENTRY_H2061_currenti &OD->list[47]
-#define OD_ENTRY_H2062_currentd &OD->list[48]
-#define OD_ENTRY_H2063_currentRamp &OD->list[49]
-#define OD_ENTRY_H2070_torquep &OD->list[50]
-#define OD_ENTRY_H2071_torquei &OD->list[51]
-#define OD_ENTRY_H2072_torqued &OD->list[52]
-#define OD_ENTRY_H2073_torqueRamp &OD->list[53]
-#define OD_ENTRY_H2074_torqueLimit &OD->list[54]
-#define OD_ENTRY_H3000_motorPoles &OD->list[55]
-#define OD_ENTRY_H3001_motorResistance &OD->list[56]
-#define OD_ENTRY_H3080_motorSensorDirection &OD->list[57]
-#define OD_ENTRY_H3081_motorSensorOffset &OD->list[58]
-#define OD_ENTRY_H3082_motorZeroElectricAngle &OD->list[59]
-#define OD_ENTRY_H6040_controlWord &OD->list[60]
-#define OD_ENTRY_H6041_statusWord &OD->list[61]
-#define OD_ENTRY_H6060_modesOfOperation &OD->list[62]
-#define OD_ENTRY_H6061_modesOfOperationDisplay &OD->list[63]
-#define OD_ENTRY_H6064_positionActualValue &OD->list[64]
-#define OD_ENTRY_H606C_velocityActualValue &OD->list[65]
-#define OD_ENTRY_H607A_targetPosition &OD->list[66]
-#define OD_ENTRY_H6081_profileVelocity &OD->list[67]
-#define OD_ENTRY_H6083_profileAcceleration &OD->list[68]
-#define OD_ENTRY_H6098_homingMethod &OD->list[69]
-#define OD_ENTRY_H60C2_interpolationTimePeriod &OD->list[70]
-#define OD_ENTRY_H60FF_targetVelocity &OD->list[71]
-#define OD_ENTRY_H6502_supportedDriveModes &OD->list[72]
+#define OD_ENTRY_H1600_RPDOMappingParameter &OD->list[18]
+#define OD_ENTRY_H1601_RPDOMappingParameter &OD->list[19]
+#define OD_ENTRY_H1800_TPDOCommunicationParameter &OD->list[20]
+#define OD_ENTRY_H1801_TPDOCommunicationParameter &OD->list[21]
+#define OD_ENTRY_H1802_TPDOCommunicationParameter &OD->list[22]
+#define OD_ENTRY_H1803_TPDOCommunicationParameter &OD->list[23]
+#define OD_ENTRY_H1A00_TPDOMappingParameter &OD->list[24]
+#define OD_ENTRY_H1A01_TPDOMappingParameter &OD->list[25]
+#define OD_ENTRY_H1A02_TPDOMappingParameter &OD->list[26]
+#define OD_ENTRY_H1A03_TPDOMappingParameter &OD->list[27]
+#define OD_ENTRY_H2000_voltage &OD->list[28]
+#define OD_ENTRY_H2001_voltageLimit &OD->list[29]
+#define OD_ENTRY_H2002_velocityLimit &OD->list[30]
+#define OD_ENTRY_H2003_currentLimit &OD->list[31]
+#define OD_ENTRY_H2010_velocityp &OD->list[32]
+#define OD_ENTRY_H2011_velocityi &OD->list[33]
+#define OD_ENTRY_H2012_velocityd &OD->list[34]
+#define OD_ENTRY_H2013_velocityRamp &OD->list[35]
+#define OD_ENTRY_H2015_LPFVelocityTF &OD->list[36]
+#define OD_ENTRY_H2020_anglep &OD->list[37]
+#define OD_ENTRY_H2021_anglei &OD->list[38]
+#define OD_ENTRY_H2022_angled &OD->list[39]
+#define OD_ENTRY_H2023_angleRamp &OD->list[40]
+#define OD_ENTRY_H2025_LPFAngleTF &OD->list[41]
+#define OD_ENTRY_H2060_currentp &OD->list[42]
+#define OD_ENTRY_H2061_currenti &OD->list[43]
+#define OD_ENTRY_H2062_currentd &OD->list[44]
+#define OD_ENTRY_H2063_currentRamp &OD->list[45]
+#define OD_ENTRY_H2070_torquep &OD->list[46]
+#define OD_ENTRY_H2071_torquei &OD->list[47]
+#define OD_ENTRY_H2072_torqued &OD->list[48]
+#define OD_ENTRY_H2073_torqueRamp &OD->list[49]
+#define OD_ENTRY_H2074_torqueLimit &OD->list[50]
+#define OD_ENTRY_H3000_motorPoles &OD->list[51]
+#define OD_ENTRY_H3001_motorResistance &OD->list[52]
+#define OD_ENTRY_H3080_motorSensorDirection &OD->list[53]
+#define OD_ENTRY_H3081_motorSensorOffset &OD->list[54]
+#define OD_ENTRY_H3082_motorZeroElectricAngle &OD->list[55]
+#define OD_ENTRY_H6040_controlWord &OD->list[56]
+#define OD_ENTRY_H6041_statusWord &OD->list[57]
+#define OD_ENTRY_H6060_modesOfOperation &OD->list[58]
+#define OD_ENTRY_H6061_modesOfOperationDisplay &OD->list[59]
+#define OD_ENTRY_H6064_positionActualValue &OD->list[60]
+#define OD_ENTRY_H606C_velocityActualValue &OD->list[61]
+#define OD_ENTRY_H607A_targetPosition &OD->list[62]
+#define OD_ENTRY_H6081_profileVelocity &OD->list[63]
+#define OD_ENTRY_H6083_profileAcceleration &OD->list[64]
+#define OD_ENTRY_H6098_homingMethod &OD->list[65]
+#define OD_ENTRY_H60C2_interpolationTimePeriod &OD->list[66]
+#define OD_ENTRY_H60FF_targetVelocity &OD->list[67]
+#define OD_ENTRY_H6502_supportedDriveModes &OD->list[68]
 
 
 /*******************************************************************************

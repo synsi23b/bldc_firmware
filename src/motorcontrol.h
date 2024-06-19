@@ -103,6 +103,8 @@ private:
   static void hard_init();
   // init function for the entire motorcontrol and simple-foc
   static bool motor_init();
+  // copy OD PID values
+  static void motor_set_pid();
   // run motor homeing if neccessary
   static void home_motor();
   // specify read angle function for SimpleFoc generic sensor
@@ -121,5 +123,13 @@ private:
   //syn::MailBox_Embos _statechange;
   static volatile State402::OperationMode _setmode;
   static volatile State402::OperationMode _actmode;
+  // PID check values
+  static float velo_p;
+  static float velo_i;
+  static float velo_d;
+  static float velo_ramp;
+  static float angle_p;
+  static float angle_ramp;
+  // proces stack
   static uint32_t motor_stack[MOTOR_TASK_STACK_SIZE];
 };
