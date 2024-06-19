@@ -109,6 +109,9 @@ private:
   static void home_motor();
   // specify read angle function for SimpleFoc generic sensor
   static float read_as5048();
+  // set or clear nfault, get nfault state
+  static void set_nfault(bool yesglow);
+  static bool nfault_low();
   // foc compatible angle sensor setup
   static AS5048 _angle_sens;
   static GenericSensor _foc_angle_sense;
@@ -124,12 +127,14 @@ private:
   static volatile State402::OperationMode _setmode;
   static volatile State402::OperationMode _actmode;
   // PID check values
-  static float velo_p;
-  static float velo_i;
-  static float velo_d;
-  static float velo_ramp;
-  static float angle_p;
-  static float angle_ramp;
+  static int32_t velo_p;
+  static int32_t velo_i;
+  static int32_t velo_d;
+  static int32_t velo_ramp;
+  static int32_t angle_p;
+  static int32_t angle_ramp;
+  // nfault indicator LED
+  static syn::Gpio _led_nfault;
   // proces stack
   static uint32_t motor_stack[MOTOR_TASK_STACK_SIZE];
 };

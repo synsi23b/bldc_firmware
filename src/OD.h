@@ -16,7 +16,7 @@
 
         Created:      31/05/2024 10:00:00
         Created By:   
-        Modified:     19/06/2024 15:57:11
+        Modified:     19/06/2024 22:30:19
         Modified By:  
 
     Device Info:
@@ -204,34 +204,34 @@ typedef struct {
         uint32_t COB_IDClientToServerRx;
         uint32_t COB_IDServerToClientTx;
     } x1200_SDOServerParameter;
-    float32_t x2000_voltage;
-    float32_t x2001_voltageLimit;
-    float32_t x2002_velocityLimit;
-    float32_t x2003_currentLimit;
-    float32_t x2010_velocityp;
-    float32_t x2011_velocityi;
-    float32_t x2012_velocityd;
-    float32_t x2013_velocityRamp;
-    float32_t x2015_LPFVelocityTF;
-    float32_t x2020_anglep;
-    float32_t x2021_anglei;
-    float32_t x2022_angled;
-    float32_t x2023_angleRamp;
-    float32_t x2025_LPFAngleTF;
-    float32_t x2060_currentp;
-    float32_t x2061_currenti;
-    float32_t x2062_currentd;
-    float32_t x2063_currentRamp;
-    float32_t x2070_torquep;
-    float32_t x2071_torquei;
-    float32_t x2072_torqued;
-    float32_t x2073_torqueRamp;
-    float32_t x2074_torqueLimit;
+    uint16_t x2000_voltage;
+    uint16_t x2001_voltageLimit;
+    uint16_t x2002_velocityLimit;
+    uint16_t x2003_currentLimit;
+    int32_t x2010_velocityp;
+    int32_t x2011_velocityi;
+    int32_t x2012_velocityd;
+    int32_t x2013_velocityRamp;
+    int32_t x2015_LPFVelocityTF;
+    int32_t x2020_anglep;
+    int32_t x2021_anglei;
+    int32_t x2022_angled;
+    int32_t x2023_angleRamp;
+    int32_t x2025_LPFAngleTF;
+    int32_t x2060_currentp;
+    int32_t x2061_currenti;
+    int32_t x2062_currentd;
+    int32_t x2063_currentRamp;
+    int32_t x2070_torquep;
+    int32_t x2071_torquei;
+    int32_t x2072_torqued;
+    int32_t x2073_torqueRamp;
+    int32_t x2074_torqueLimit;
     uint8_t x3000_motorPoles;
     uint16_t x3001_motorResistance;
     int8_t x3080_motorSensorDirection;
     int16_t x3081_motorSensorOffset;
-    float32_t x3082_motorZeroElectricAngle;
+    int32_t x3082_motorZeroElectricAngle;
     uint16_t x6040_controlWord;
     uint16_t x6041_statusWord;
     int8_t x6060_modesOfOperation;

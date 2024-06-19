@@ -19,12 +19,13 @@ float MotorTask::_target;
 volatile State402::OperationMode MotorTask::_setmode;
 volatile State402::OperationMode MotorTask::_actmode;
   // PID check values
-float MotorTask::velo_p;
-float MotorTask::velo_i;
-float MotorTask::velo_d;
-float MotorTask::velo_ramp;
-float MotorTask::angle_p;
-float MotorTask::angle_ramp;
+int32_t MotorTask::velo_p;
+int32_t MotorTask::velo_i;
+int32_t MotorTask::velo_d;
+int32_t MotorTask::velo_ramp;
+int32_t MotorTask::angle_p;
+int32_t MotorTask::angle_ramp;
+syn::Gpio MotorTask::_led_nfault;
 uint32_t MotorTask::motor_stack[MOTOR_TASK_STACK_SIZE];
 
 Print serial_out;
@@ -287,7 +288,8 @@ void MotorTask::motor_set_pid()
       velo_i = OD_RAM.x2011_velocityi;
       velo_d = OD_RAM.x2012_velocityd;
       velo_ramp = OD_RAM.x2013_velocityRamp;
-     syn::Region r;
+      printf("New V PID\n");
+      syn::Region r;
       _pfoc_motor->PID_velocity.P = velo_p / 1000.0;
       _pfoc_motor->PID_velocity.I = velo_i / 1000.0;
       _pfoc_motor->PID_velocity.D = velo_d / 1000.0;
@@ -301,6 +303,7 @@ void MotorTask::motor_set_pid()
     {
       angle_p = OD_RAM.x2020_anglep;
       angle_ramp = OD_RAM.x2023_angleRamp;
+      printf("New A PID\n");
       syn::Region r;
       _pfoc_motor->P_angle.P = angle_p / 1000.0;
       //_pfoc_motor->P_angle.I = OD_RAM.x2021_anglei / 1000.0;
@@ -353,18 +356,32 @@ void MotorTask::update_state()
     OD_RAM.x606C_velocityActualValue = veloc;
     syn::CANopenNode::unlock_OD();
   }
+}
 
+void MotorTask::set_nfault(bool yesglow)
+{
+  if(yesglow)
+  {
+    _led_nfault.mode(syn::Gpio::out_open_drain);
+    _led_nfault.clear();
+  }
+  else
+  {
+    _led_nfault.mode(syn::Gpio::in_pullup);
+    _led_nfault.set();
+  }
+}
+
+bool MotorTask::nfault_low()
+{
+  return !_led_nfault.read();
 }
 
 void MotorTask::run()
 {
+  _led_nfault.init('a', 3);
+  set_nfault(true);
   DEBUG_ONCE("MOT_run\n");
-  {
-    syn::Gpio led_nfault('a', 3);
-    led_nfault.mode(syn::Gpio::in_pullup);
-    led_nfault.set();
-  }
-
   SimpleFOCDebug::enable(&serial_out);
   hard_init();
   sleep(1000);
@@ -384,7 +401,7 @@ void MotorTask::run()
       if(motor_init())
         break;
     }
-
+    set_nfault(false);
     while(!_motor_state.is_enabled())
     {
       DEBUG_ONCE("MOT_wait_enable\n");
@@ -399,10 +416,11 @@ void MotorTask::run()
     {
       _pfoc_motor->loopFOC();
       _pfoc_motor->move(_target);
-      usleep(100);
+      usleep(50);
     }
     _actmode = State402::No_Mode;
     DEBUG_ONCE("MOT_disable\n");
     _pfoc_motor->disable();
+    set_nfault(true);
   }
 }

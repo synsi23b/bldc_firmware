@@ -166,10 +166,10 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
         .COB_IDClientToServerRx = 0x00000600,
         .COB_IDServerToClientTx = 0x00000580
     },
-    .x2000_voltage = 12000,
-    .x2001_voltageLimit = 6000,
-    .x2002_velocityLimit = 12000,
-    .x2003_currentLimit = 200,
+    .x2000_voltage = 0x2EE0,
+    .x2001_voltageLimit = 0x1770,
+    .x2002_velocityLimit = 0x2EE0,
+    .x2003_currentLimit = 0x00C8,
     .x2010_velocityp = 500,
     .x2011_velocityi = 0,
     .x2012_velocityd = 0,
@@ -974,22 +974,22 @@ static CO_PROGMEM ODObjs_t ODObjs = {
     .o_2000_voltage = {
         .dataOrig = &OD_RAM.x2000_voltage,
         .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
+        .dataLength = 2
     },
     .o_2001_voltageLimit = {
         .dataOrig = &OD_RAM.x2001_voltageLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
+        .dataLength = 2
     },
     .o_2002_velocityLimit = {
         .dataOrig = &OD_RAM.x2002_velocityLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
+        .dataLength = 2
     },
     .o_2003_currentLimit = {
         .dataOrig = &OD_RAM.x2003_currentLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
+        .dataLength = 2
     },
     .o_2010_velocityp = {
         .dataOrig = &OD_RAM.x2010_velocityp,
