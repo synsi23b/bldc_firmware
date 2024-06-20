@@ -15,7 +15,7 @@
         <ProfileTechnology>CANopen</ProfileTechnology>
       </ISO15745Reference>
     </ProfileHeader>
-    <ProfileBody xmlns:q1="http://www.canopen.org/xml/1.1" xsi:type="q1:ProfileBody_Device_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModifiedBy="" fileModificationDate="2024-06-19" fileModificationTime="22:32:50.0094601+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
+    <ProfileBody xmlns:q1="http://www.canopen.org/xml/1.1" xsi:type="q1:ProfileBody_Device_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModifiedBy="" fileModificationDate="2024-06-20" fileModificationTime="14:59:37.3990656+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
       <q1:DeviceIdentity>
         <q1:vendorName>leap in time GmbH</q1:vendorName>
         <q1:vendorID>0x6c656170</q1:vendorID>
@@ -1591,17 +1591,17 @@
           <q1:parameter uniqueID="UID_OBJ_2002" access="readWrite">
             <description lang="en">in millirad</description>
             <UINT />
-            <q1:defaultValue value="12000" />
+            <q1:defaultValue value="48000" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2003" access="readWrite">
             <description lang="en">in milliamps</description>
             <UINT />
-            <q1:defaultValue value="200" />
+            <q1:defaultValue value="500" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2010" access="readWrite">
             <description lang="en">divided by 1000</description>
             <DINT />
-            <q1:defaultValue value="500" />
+            <q1:defaultValue value="300" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2011" access="readWrite">
             <description lang="en">divided by 1000</description>
@@ -1621,7 +1621,7 @@
           <q1:parameter uniqueID="UID_OBJ_2015" access="readWrite">
             <description lang="en">in milliseconds</description>
             <DINT />
-            <q1:defaultValue value="5" />
+            <q1:defaultValue value="10" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_2020" access="readWrite">
             <description lang="en">divided by 1000</description>
@@ -1716,6 +1716,11 @@
           <q1:parameter uniqueID="UID_OBJ_3082">
             <description lang="en">in millirad</description>
             <DINT />
+            <q1:defaultValue value="0" />
+          </q1:parameter>
+          <q1:parameter uniqueID="UID_OBJ_3500" access="readWrite">
+            <label lang="en">store pid settings</label>
+            <USINT />
             <q1:defaultValue value="0" />
           </q1:parameter>
           <q1:parameter uniqueID="UID_OBJ_6040" access="readWriteOutput">
@@ -1844,7 +1849,7 @@
         <ProfileTechnology>CANopen</ProfileTechnology>
       </ISO15745Reference>
     </ProfileHeader>
-    <ProfileBody xmlns:q2="http://www.canopen.org/xml/1.1" xsi:type="q2:ProfileBody_CommunicationNetwork_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModificationDate="2024-06-19" fileModificationTime="22:32:50.0094601+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
+    <ProfileBody xmlns:q2="http://www.canopen.org/xml/1.1" xsi:type="q2:ProfileBody_CommunicationNetwork_CANopen" formatName="CANopen" formatVersion="1.0" fileName="litbldc_eds.xdd" fileCreator="" fileCreationDate="2024-05-31" fileCreationTime="10:00:00.0000000+09:00" fileModificationDate="2024-06-20" fileModificationTime="14:59:37.3990656+09:00" fileVersion="0x00000001" supportedLanguages="en" xmlns="">
       <ApplicationLayers>
         <q2:CANopenObjectList>
           <CANopenObject index="1000" name="Device type" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_1000" />
@@ -2106,6 +2111,7 @@
           <CANopenObject index="3080" name="motor sensor direction" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_3080" />
           <CANopenObject index="3081" name="motor sensor offset" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_3081" />
           <CANopenObject index="3082" name="motor zero electric angle" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_3082" />
+          <CANopenObject index="3500" name="store pid settings" objectType="7" PDOmapping="no" uniqueIDRef="UID_OBJ_3500" />
           <CANopenObject index="6040" name="Control word" objectType="7" PDOmapping="optional" uniqueIDRef="UID_OBJ_6040" />
           <CANopenObject index="6041" name="Status word" objectType="7" PDOmapping="TPDO" uniqueIDRef="UID_OBJ_6041" />
           <CANopenObject index="6060" name="Modes of Operation" objectType="7" PDOmapping="optional" uniqueIDRef="UID_OBJ_6060" />

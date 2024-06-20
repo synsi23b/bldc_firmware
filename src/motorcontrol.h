@@ -94,8 +94,6 @@ public:
     _setmode = mode;
   }
 
-  static void enable_motor();
-
 private:
   // the foc update loop
   void run();

@@ -16,7 +16,7 @@
 
         Created:      31/05/2024 10:00:00
         Created By:   
-        Modified:     19/06/2024 22:30:19
+        Modified:     20/06/2024 14:58:24
         Modified By:  
 
     Device Info:
@@ -232,6 +232,7 @@ typedef struct {
     int8_t x3080_motorSensorDirection;
     int16_t x3081_motorSensorOffset;
     int32_t x3082_motorZeroElectricAngle;
+    uint8_t x3500_storePidSettings;
     uint16_t x6040_controlWord;
     uint16_t x6041_statusWord;
     int8_t x6060_modesOfOperation;
@@ -326,19 +327,20 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H3080 &OD->list[53]
 #define OD_ENTRY_H3081 &OD->list[54]
 #define OD_ENTRY_H3082 &OD->list[55]
-#define OD_ENTRY_H6040 &OD->list[56]
-#define OD_ENTRY_H6041 &OD->list[57]
-#define OD_ENTRY_H6060 &OD->list[58]
-#define OD_ENTRY_H6061 &OD->list[59]
-#define OD_ENTRY_H6064 &OD->list[60]
-#define OD_ENTRY_H606C &OD->list[61]
-#define OD_ENTRY_H607A &OD->list[62]
-#define OD_ENTRY_H6081 &OD->list[63]
-#define OD_ENTRY_H6083 &OD->list[64]
-#define OD_ENTRY_H6098 &OD->list[65]
-#define OD_ENTRY_H60C2 &OD->list[66]
-#define OD_ENTRY_H60FF &OD->list[67]
-#define OD_ENTRY_H6502 &OD->list[68]
+#define OD_ENTRY_H3500 &OD->list[56]
+#define OD_ENTRY_H6040 &OD->list[57]
+#define OD_ENTRY_H6041 &OD->list[58]
+#define OD_ENTRY_H6060 &OD->list[59]
+#define OD_ENTRY_H6061 &OD->list[60]
+#define OD_ENTRY_H6064 &OD->list[61]
+#define OD_ENTRY_H606C &OD->list[62]
+#define OD_ENTRY_H607A &OD->list[63]
+#define OD_ENTRY_H6081 &OD->list[64]
+#define OD_ENTRY_H6083 &OD->list[65]
+#define OD_ENTRY_H6098 &OD->list[66]
+#define OD_ENTRY_H60C2 &OD->list[67]
+#define OD_ENTRY_H60FF &OD->list[68]
+#define OD_ENTRY_H6502 &OD->list[69]
 
 
 /*******************************************************************************
@@ -400,19 +402,20 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H3080_motorSensorDirection &OD->list[53]
 #define OD_ENTRY_H3081_motorSensorOffset &OD->list[54]
 #define OD_ENTRY_H3082_motorZeroElectricAngle &OD->list[55]
-#define OD_ENTRY_H6040_controlWord &OD->list[56]
-#define OD_ENTRY_H6041_statusWord &OD->list[57]
-#define OD_ENTRY_H6060_modesOfOperation &OD->list[58]
-#define OD_ENTRY_H6061_modesOfOperationDisplay &OD->list[59]
-#define OD_ENTRY_H6064_positionActualValue &OD->list[60]
-#define OD_ENTRY_H606C_velocityActualValue &OD->list[61]
-#define OD_ENTRY_H607A_targetPosition &OD->list[62]
-#define OD_ENTRY_H6081_profileVelocity &OD->list[63]
-#define OD_ENTRY_H6083_profileAcceleration &OD->list[64]
-#define OD_ENTRY_H6098_homingMethod &OD->list[65]
-#define OD_ENTRY_H60C2_interpolationTimePeriod &OD->list[66]
-#define OD_ENTRY_H60FF_targetVelocity &OD->list[67]
-#define OD_ENTRY_H6502_supportedDriveModes &OD->list[68]
+#define OD_ENTRY_H3500_storePidSettings &OD->list[56]
+#define OD_ENTRY_H6040_controlWord &OD->list[57]
+#define OD_ENTRY_H6041_statusWord &OD->list[58]
+#define OD_ENTRY_H6060_modesOfOperation &OD->list[59]
+#define OD_ENTRY_H6061_modesOfOperationDisplay &OD->list[60]
+#define OD_ENTRY_H6064_positionActualValue &OD->list[61]
+#define OD_ENTRY_H606C_velocityActualValue &OD->list[62]
+#define OD_ENTRY_H607A_targetPosition &OD->list[63]
+#define OD_ENTRY_H6081_profileVelocity &OD->list[64]
+#define OD_ENTRY_H6083_profileAcceleration &OD->list[65]
+#define OD_ENTRY_H6098_homingMethod &OD->list[66]
+#define OD_ENTRY_H60C2_interpolationTimePeriod &OD->list[67]
+#define OD_ENTRY_H60FF_targetVelocity &OD->list[68]
+#define OD_ENTRY_H6502_supportedDriveModes &OD->list[69]
 
 
 /*******************************************************************************
