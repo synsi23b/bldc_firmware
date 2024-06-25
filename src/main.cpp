@@ -145,7 +145,7 @@ public:
       // initialize node with address 0xff to put it into config mode
       // if there is a config found in the eeprom, it will load that instead.
       // do it in the brackets because we do not need the return value after this
-      int32_t ret = syn::CANopenNode::init(0xff, 500);
+      int32_t ret = syn::CANopenNode::init(0xff, 1000);
       if(ret == 0)
         mot_task.start();
       else
