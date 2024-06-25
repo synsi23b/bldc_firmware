@@ -33,7 +33,7 @@ OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
         .highestSub_indexSupported = 0x04,
         .vendor_ID = 0x6C656170,
         .productCode = 0x626C6463,
-        .revisionNumber = 0x00000001,
+        .revisionNumber = 0x00000000,
         .serialNumber = 0x00000000
     },
     .x1019_synchronousCounterOverflowValue = 0x00,
@@ -168,7 +168,7 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     },
     .x2000_voltage = 0x2EE0,
     .x2001_voltageLimit = 0x1770,
-    .x2002_velocityLimit = 0xBB80,
+    .x2002_velocityLimit = 0x0000BB80,
     .x2003_currentLimit = 0x01F4,
     .x2010_velocityp = 300,
     .x2011_velocityi = 0,
@@ -192,8 +192,8 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x3000_motorPoles = 0x07,
     .x3001_motorResistance = 0x0064,
     .x3080_motorSensorDirection = 0,
-    .x3081_motorSensorOffset = 0,
-    .x3082_motorZeroElectricAngle = 0,
+    .x3081_motorZeroElectricAngle = -12345,
+    .x3082_motorSensorOffset = 0,
     .x3500_storePidSettings = 0x00,
     .x6098_homingMethod = 0,
     .x60C2_interpolationTimePeriod = {
@@ -262,8 +262,8 @@ typedef struct {
     OD_obj_var_t o_3000_motorPoles;
     OD_obj_var_t o_3001_motorResistance;
     OD_obj_var_t o_3080_motorSensorDirection;
-    OD_obj_var_t o_3081_motorSensorOffset;
-    OD_obj_var_t o_3082_motorZeroElectricAngle;
+    OD_obj_var_t o_3081_motorZeroElectricAngle;
+    OD_obj_var_t o_3082_motorSensorOffset;
     OD_obj_var_t o_3500_storePidSettings;
     OD_obj_var_t o_6040_controlWord;
     OD_obj_var_t o_6041_statusWord;
@@ -986,7 +986,7 @@ static CO_PROGMEM ODObjs_t ODObjs = {
     .o_2002_velocityLimit = {
         .dataOrig = &OD_RAM.x2002_velocityLimit,
         .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 2
+        .dataLength = 4
     },
     .o_2003_currentLimit = {
         .dataOrig = &OD_RAM.x2003_currentLimit,
@@ -1100,18 +1100,18 @@ static CO_PROGMEM ODObjs_t ODObjs = {
     },
     .o_3080_motorSensorDirection = {
         .dataOrig = &OD_RAM.x3080_motorSensorDirection,
-        .attribute = ODA_SDO_R,
+        .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
-    .o_3081_motorSensorOffset = {
-        .dataOrig = &OD_RAM.x3081_motorSensorOffset,
-        .attribute = ODA_SDO_R | ODA_MB,
-        .dataLength = 2
-    },
-    .o_3082_motorZeroElectricAngle = {
-        .dataOrig = &OD_RAM.x3082_motorZeroElectricAngle,
-        .attribute = ODA_SDO_R | ODA_MB,
+    .o_3081_motorZeroElectricAngle = {
+        .dataOrig = &OD_RAM.x3081_motorZeroElectricAngle,
+        .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
+    },
+    .o_3082_motorSensorOffset = {
+        .dataOrig = &OD_RAM.x3082_motorSensorOffset,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 2
     },
     .o_3500_storePidSettings = {
         .dataOrig = &OD_RAM.x3500_storePidSettings,
@@ -1259,8 +1259,8 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x3000, 0x01, ODT_VAR, &ODObjs.o_3000_motorPoles, NULL},
     {0x3001, 0x01, ODT_VAR, &ODObjs.o_3001_motorResistance, NULL},
     {0x3080, 0x01, ODT_VAR, &ODObjs.o_3080_motorSensorDirection, NULL},
-    {0x3081, 0x01, ODT_VAR, &ODObjs.o_3081_motorSensorOffset, NULL},
-    {0x3082, 0x01, ODT_VAR, &ODObjs.o_3082_motorZeroElectricAngle, NULL},
+    {0x3081, 0x01, ODT_VAR, &ODObjs.o_3081_motorZeroElectricAngle, NULL},
+    {0x3082, 0x01, ODT_VAR, &ODObjs.o_3082_motorSensorOffset, NULL},
     {0x3500, 0x01, ODT_VAR, &ODObjs.o_3500_storePidSettings, NULL},
     {0x6040, 0x01, ODT_VAR, &ODObjs.o_6040_controlWord, NULL},
     {0x6041, 0x01, ODT_VAR, &ODObjs.o_6041_statusWord, NULL},

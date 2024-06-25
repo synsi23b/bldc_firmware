@@ -26,7 +26,7 @@ void State402::update(uint16_t controlword, int8_t mode)
 {
     if (controlword != _controlword)
     {
-        printf("new ctrle %x -> %x\n", _controlword, controlword);
+        //printf("new ctrle %x -> %x\n", _controlword, controlword);
         _controlword = controlword;
         switch (_state)
         {

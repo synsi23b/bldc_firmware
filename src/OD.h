@@ -12,11 +12,11 @@
     File info:
         File Names:   OD.h; OD.c
         Project File: litbldc_eds.xdd
-        File Version: 0x00000001
+        File Version: 0
 
         Created:      31/05/2024 10:00:00
         Created By:   
-        Modified:     20/06/2024 14:58:24
+        Modified:     25/06/2024 15:02:13
         Modified By:  
 
     Device Info:
@@ -206,7 +206,7 @@ typedef struct {
     } x1200_SDOServerParameter;
     uint16_t x2000_voltage;
     uint16_t x2001_voltageLimit;
-    uint16_t x2002_velocityLimit;
+    uint32_t x2002_velocityLimit;
     uint16_t x2003_currentLimit;
     int32_t x2010_velocityp;
     int32_t x2011_velocityi;
@@ -230,8 +230,8 @@ typedef struct {
     uint8_t x3000_motorPoles;
     uint16_t x3001_motorResistance;
     int8_t x3080_motorSensorDirection;
-    int16_t x3081_motorSensorOffset;
-    int32_t x3082_motorZeroElectricAngle;
+    int32_t x3081_motorZeroElectricAngle;
+    int16_t x3082_motorSensorOffset;
     uint8_t x3500_storePidSettings;
     uint16_t x6040_controlWord;
     uint16_t x6041_statusWord;
@@ -400,8 +400,8 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H3000_motorPoles &OD->list[51]
 #define OD_ENTRY_H3001_motorResistance &OD->list[52]
 #define OD_ENTRY_H3080_motorSensorDirection &OD->list[53]
-#define OD_ENTRY_H3081_motorSensorOffset &OD->list[54]
-#define OD_ENTRY_H3082_motorZeroElectricAngle &OD->list[55]
+#define OD_ENTRY_H3081_motorZeroElectricAngle &OD->list[54]
+#define OD_ENTRY_H3082_motorSensorOffset &OD->list[55]
 #define OD_ENTRY_H3500_storePidSettings &OD->list[56]
 #define OD_ENTRY_H6040_controlWord &OD->list[57]
 #define OD_ENTRY_H6041_statusWord &OD->list[58]

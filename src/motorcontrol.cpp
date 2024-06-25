@@ -227,6 +227,10 @@ bool MotorTask::motor_init()
     new_mode = MotionControlType::angle;
     _actmode = _setmode;
     break;
+  case State402::OperationMode::Homing:
+     // not implemented
+     _actmode = State402::OperationMode::No_Mode;
+     break;
   //case State402::OperationMode::Profiled_Torque:
   //  _pfoc_motor->controller = MotionControlType::torque;
   //  _actmode = _setmode;
@@ -258,7 +262,9 @@ bool MotorTask::motor_init()
   _pfoc_motor->foc_modulation = FOCModulationType::SpaceVectorPWM;
   // if the sensor is already initialized, copy values here
   _pfoc_motor->sensor_direction = (Direction)OD_RAM.x3080_motorSensorDirection;
-  _pfoc_motor->sensor_offset = OD_RAM.x3081_motorSensorOffset / 1000.0;
+  _pfoc_motor->sensor_offset = OD_RAM.x3082_motorSensorOffset / 651.89865; // one rotation 2PI == 4096 clicks
+  if(OD_RAM.x3081_motorZeroElectricAngle != -12345)
+    _pfoc_motor->zero_electric_angle = OD_RAM.x3081_motorZeroElectricAngle / 1000000.0;
 
   velo_p = -1;
   velo_i = -1;
@@ -276,8 +282,10 @@ void MotorTask::motor_set_pid()
   {
     // set the motor PIDs and Limits
     _pfoc_motor->voltage_limit = OD_RAM.x2001_voltageLimit / 1000.0;
+    _pfoc_motor->PID_velocity.limit = _pfoc_motor->voltage_limit;
     _pfoc_motor->velocity_limit = OD_RAM.x2002_velocityLimit / 1000.0;
-    _pfoc_motor->current_limit = OD_RAM.x2003_currentLimit / 1000.0;
+    _pfoc_motor->P_angle.limit = _pfoc_motor->velocity_limit;
+    //_pfoc_motor->current_limit = OD_RAM.x2003_currentLimit / 1000.0; // only needed if current control is actually possible
 
     if(velo_p != OD_RAM.x2010_velocityp ||
       velo_i != OD_RAM.x2011_velocityi ||
@@ -325,13 +333,15 @@ void MotorTask::home_motor()
     
     // copy new values to OD
     OD_RAM.x3080_motorSensorDirection = (uint8_t)_pfoc_motor->sensor_direction;
-    OD_RAM.x3081_motorSensorOffset = _pfoc_motor->sensor_offset * 1000.0;
-    //OD_RAM.x3082_motorZeroElectricAngle = _pfoc_motor->se
+    OD_RAM.x3081_motorZeroElectricAngle = _pfoc_motor->zero_electric_angle * 1000000.0;
+    printf("MOT_DIR %d\n", OD_RAM.x3080_motorSensorDirection);
+    printf("MOT_ANG %d\n", OD_RAM.x3081_motorZeroElectricAngle);
   }
 }
 
 void MotorTask::update_state()
 {
+  static uint16_t set_pid_throttle = 0;
   if(_motor_state.is_enabled())
   {
     syn::CANopenNode::lock_OD();
@@ -363,7 +373,11 @@ void MotorTask::update_state()
       set_target(OD_RAM.x60FF_targetVelocity / 1000.0);
     }
     syn::CANopenNode::unlock_OD();
-    motor_set_pid();
+    if(++set_pid_throttle > 128)
+    {
+      set_pid_throttle = 0;
+      motor_set_pid();
+    }
   }
   else
   {
@@ -431,6 +445,11 @@ void MotorTask::run()
     DEBUG_ONCE("MOT_home\n");
     home_motor();
 
+    {
+      int32_t angle = _foc_angle_sense.getAngle() * 1000.0;
+      int32_t target = _target * 1000.0;
+      printf("MOT A %d T %d\n", angle, target);
+    }
     DEBUG_ONCE("MOT_loop\n");
     while(_motor_state.is_enabled() && _actmode == _setmode)
     {
