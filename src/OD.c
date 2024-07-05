@@ -121,9 +121,9 @@ OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
         .applicationObject8 = 0x00000000
     },
     .x1A01_TPDOMappingParameter = {
-        .numberOfMappedApplicationObjectsInPDO = 0x01,
+        .numberOfMappedApplicationObjectsInPDO = 0x02,
         .applicationObject1 = 0x606C0020,
-        .applicationObject2 = 0x00000000,
+        .applicationObject2 = 0x40000020,
         .applicationObject3 = 0x00000000,
         .applicationObject4 = 0x00000000,
         .applicationObject5 = 0x00000000,
@@ -195,6 +195,7 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x3081_motorZeroElectricAngle = -12345,
     .x3082_motorSensorOffset = 0,
     .x3500_storePidSettings = 0x00,
+    .x4000_effort = 0,
     .x6098_homingMethod = 0,
     .x60C2_interpolationTimePeriod = {
         .numberOfElements = 0x02
@@ -265,6 +266,7 @@ typedef struct {
     OD_obj_var_t o_3081_motorZeroElectricAngle;
     OD_obj_var_t o_3082_motorSensorOffset;
     OD_obj_var_t o_3500_storePidSettings;
+    OD_obj_var_t o_4000_effort;
     OD_obj_var_t o_6040_controlWord;
     OD_obj_var_t o_6041_statusWord;
     OD_obj_var_t o_6060_modesOfOperation;
@@ -1118,6 +1120,11 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
+    .o_4000_effort = {
+        .dataOrig = &OD_RAM.x4000_effort,
+        .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
+        .dataLength = 4
+    },
     .o_6040_controlWord = {
         .dataOrig = &OD_RAM.x6040_controlWord,
         .attribute = ODA_SDO_RW | ODA_RPDO | ODA_MB,
@@ -1262,6 +1269,7 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x3081, 0x01, ODT_VAR, &ODObjs.o_3081_motorZeroElectricAngle, NULL},
     {0x3082, 0x01, ODT_VAR, &ODObjs.o_3082_motorSensorOffset, NULL},
     {0x3500, 0x01, ODT_VAR, &ODObjs.o_3500_storePidSettings, NULL},
+    {0x4000, 0x01, ODT_VAR, &ODObjs.o_4000_effort, NULL},
     {0x6040, 0x01, ODT_VAR, &ODObjs.o_6040_controlWord, NULL},
     {0x6041, 0x01, ODT_VAR, &ODObjs.o_6041_statusWord, NULL},
     {0x6060, 0x01, ODT_VAR, &ODObjs.o_6060_modesOfOperation, NULL},

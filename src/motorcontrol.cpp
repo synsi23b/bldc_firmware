@@ -348,6 +348,7 @@ void MotorTask::update_state()
     _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
     OD_RAM.x6064_positionActualValue = _pfoc_motor->shaft_angle * 1000.0;
     OD_RAM.x606C_velocityActualValue = _pfoc_motor->shaft_velocity * 1000.0;
+    OD_RAM.x4000_effort = _pfoc_motor->current_sp * 1000.0;
     if(_actmode == State402::OperationMode::Profiled_Position)
     {
       //if(abs(OD_RAM.x607A_targetPosition - OD_RAM.x6064_positionActualValue) < 25)
@@ -388,6 +389,7 @@ void MotorTask::update_state()
     _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
     OD_RAM.x6064_positionActualValue = angle;
     OD_RAM.x606C_velocityActualValue = veloc;
+    OD_RAM.x4000_effort = 0;
     syn::CANopenNode::unlock_OD();
   }
 }
