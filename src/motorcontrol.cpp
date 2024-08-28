@@ -220,17 +220,20 @@ bool MotorTask::motor_init()
   //  _actmode = _setmode;
   //  break;
   case State402::OperationMode::Profiled_Velocity:
+    printf("velocity\n", _setmode);
     new_mode = MotionControlType::velocity;
     _actmode = _setmode;
     break;
   case State402::OperationMode::Profiled_Position:
+    printf("position\n", _setmode);
     new_mode = MotionControlType::angle;
     _actmode = _setmode;
     break;
   case State402::OperationMode::Homing:
-     // not implemented
-     _actmode = State402::OperationMode::No_Mode;
-     break;
+    printf("homing\n", _setmode);
+    new_mode = MotionControlType::velocity;
+    _actmode = _setmode;
+    break;
   //case State402::OperationMode::Profiled_Torque:
   //  _pfoc_motor->controller = MotionControlType::torque;
   //  _actmode = _setmode;
@@ -243,15 +246,22 @@ bool MotorTask::motor_init()
   if(_actmode == State402::OperationMode::No_Mode)
     return false;
 
-  if(_pfoc_motor != NULL)
-    delete _pfoc_motor;
-  // initialize and link the motor
-  _pfoc_motor = new BLDCMotor(OD_RAM.x3000_motorPoles);
-  _pfoc_motor->linkSensor(&_foc_angle_sense);
-  _pfoc_motor->linkDriver(&_foc_driver);
-  //foc_motor.linkCurrentSense();
-  // set control loop type to be used
-  _pfoc_motor->controller = new_mode;
+  if(_pfoc_motor == NULL)
+  {
+    // initialize and link the motor
+    _pfoc_motor = new BLDCMotor(OD_RAM.x3000_motorPoles);
+    _pfoc_motor->linkSensor(&_foc_angle_sense);
+    _pfoc_motor->linkDriver(&_foc_driver);
+    //foc_motor.linkCurrentSense();
+
+    // if the sensor is already initialized, copy values here
+    _pfoc_motor->sensor_direction = (Direction)OD_RAM.x3080_motorSensorDirection;
+    // doing this here messed with the electrical angle search, but trying it again, im not sure.
+    // Either way, with homeing, it makes more sense to apply the offset than, with the gearing and all
+    //_pfoc_motor->sensor_offset = OD_RAM.x607C_homeOffset / 651.89865; // one rotation 2PI == 4096 clicks
+    if(OD_RAM.x3081_motorZeroElectricAngle != -12345)
+      _pfoc_motor->zero_electric_angle = OD_RAM.x3081_motorZeroElectricAngle / 1000000.0;
+  }
 
   // setup running parameters
   _foc_driver.voltage_power_supply = OD_RAM.x2000_voltage / 1000.0;
@@ -260,12 +270,10 @@ bool MotorTask::motor_init()
   
   // select modulation mode
   _pfoc_motor->foc_modulation = FOCModulationType::SpaceVectorPWM;
-  // if the sensor is already initialized, copy values here
-  _pfoc_motor->sensor_direction = (Direction)OD_RAM.x3080_motorSensorDirection;
-  _pfoc_motor->sensor_offset = OD_RAM.x3082_motorSensorOffset / 651.89865; // one rotation 2PI == 4096 clicks
-  if(OD_RAM.x3081_motorZeroElectricAngle != -12345)
-    _pfoc_motor->zero_electric_angle = OD_RAM.x3081_motorZeroElectricAngle / 1000000.0;
 
+  // set control loop type to be used
+  printf("set controller %d\n", new_mode);
+  _pfoc_motor->controller = new_mode;
   velo_p = -1;
   velo_i = -1;
   velo_d = -1;
@@ -323,20 +331,22 @@ void MotorTask::motor_set_pid()
   }
 }
 
-void MotorTask::home_motor() 
+bool MotorTask::enable_motor() 
 {
-  if(_actmode != State402::No_Mode && _setmode == _actmode)
+  if (_pfoc_motor->motor_status == FOCMotorStatus::motor_ready)
   {
-    _pfoc_motor->init();
-    // check if we can skip this if the motor is already homed and the config stored  
-    _pfoc_motor->initFOC();
-    
-    // copy new values to OD
-    OD_RAM.x3080_motorSensorDirection = (uint8_t)_pfoc_motor->sensor_direction;
-    OD_RAM.x3081_motorZeroElectricAngle = _pfoc_motor->zero_electric_angle * 1000000.0;
-    printf("MOT_DIR %d\n", OD_RAM.x3080_motorSensorDirection);
-    printf("MOT_ANG %d\n", OD_RAM.x3081_motorZeroElectricAngle);
+    _pfoc_motor->enable();
+    return true;
   }
+  _pfoc_motor->init();
+    // check if we can skip this if the motor is already homed and the config stored  
+  bool ret = _pfoc_motor->initFOC() == 1;
+  // copy new values to OD
+  OD_RAM.x3080_motorSensorDirection = (uint8_t)_pfoc_motor->sensor_direction;
+  OD_RAM.x3081_motorZeroElectricAngle = _pfoc_motor->zero_electric_angle * 1000000.0;
+  printf("MOT_DIR %d\n", OD_RAM.x3080_motorSensorDirection);
+  printf("MOT_ANG %d\n", OD_RAM.x3081_motorZeroElectricAngle);
+  return ret;
 }
 
 void MotorTask::update_state()
@@ -348,7 +358,7 @@ void MotorTask::update_state()
     _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
     OD_RAM.x6064_positionActualValue = _pfoc_motor->shaft_angle * 1000.0;
     OD_RAM.x606C_velocityActualValue = _pfoc_motor->shaft_velocity * 1000.0;
-    OD_RAM.x4000_effort = _pfoc_motor->current_sp * 1000.0;
+    OD_RAM.x6077_torqueActualValue = (_pfoc_motor->current_sp / _pfoc_motor->voltage_limit) * 1000.0;
     if(_actmode == State402::OperationMode::Profiled_Position)
     {
       //if(abs(OD_RAM.x607A_targetPosition - OD_RAM.x6064_positionActualValue) < 25)
@@ -389,7 +399,7 @@ void MotorTask::update_state()
     _motor_state.update(OD_RAM.x6040_controlWord, OD_RAM.x6060_modesOfOperation);
     OD_RAM.x6064_positionActualValue = angle;
     OD_RAM.x606C_velocityActualValue = veloc;
-    OD_RAM.x4000_effort = 0;
+    OD_RAM.x6077_torqueActualValue = 0;
     syn::CANopenNode::unlock_OD();
   }
 }
@@ -413,6 +423,61 @@ bool MotorTask::nfault_low()
   return !_led_nfault.read();
 }
 
+bool MotorTask::home_motor()
+{
+  bool ret = false;
+  _motor_state.set_target_reached(false);
+  _motor_state.set_target_attained(false);
+  sleep(100);
+  // set reached to notify start of home prepare
+  _motor_state.set_target_reached(true);
+  sleep(100);
+  // set attained to notify preparation done
+  _motor_state.set_target_attained(true);
+  // clear target reached to notify start of movement
+  _motor_state.set_target_reached(false);
+  sleep(100);
+  int counter = 5000; // ~500ms minimum run time
+  // TODO get homing values from OD
+  float pid_i = _pfoc_motor->PID_velocity.I;
+  _pfoc_motor->PID_velocity.I = 0.2;
+  float target = 6.0; // homing using velocity mode
+  while(_motor_state.is_enabled() && _actmode == _setmode)
+  {
+    _pfoc_motor->loopFOC();
+    _pfoc_motor->move(target);
+    usleep(50);
+    if(--counter == 0)
+    {
+      // check every so and so millisecond
+      counter = 200;
+      if(OD_RAM.x6077_torqueActualValue > 500)
+      {
+        printf("Home done %d\n", OD_RAM.x6077_torqueActualValue);
+        _pfoc_motor->loopFOC();
+        _pfoc_motor->move(0.0);
+        float off = OD_RAM.x607C_homeOffset / 651.89865;
+        _pfoc_motor->sensor_offset = -(off - _pfoc_motor->shaftAngle());
+        // set reached to notify end of movement
+        _motor_state.set_target_reached(true);
+        ret = true;
+        break;
+      }
+    }
+  }
+  while(_motor_state.is_enabled() && _actmode == _setmode)
+  {
+    _pfoc_motor->loopFOC();
+    _pfoc_motor->move(0.0);
+    usleep(50);
+  }
+  // leaving these bits set causes the ros driver to never send new commands
+  _pfoc_motor->PID_velocity.I = pid_i;
+  _motor_state.set_target_reached(false);
+  _motor_state.set_target_attained(false);
+  return ret;
+}
+
 void MotorTask::run()
 {
   _led_nfault.init('a', 3);
@@ -423,45 +488,58 @@ void MotorTask::run()
   sleep(1000);
   while(true)
   {
-    State402::OperationMode prev_mode = State402::No_Mode;
     while(true)
     {
-      while(_setmode == prev_mode)
+      while(_setmode == State402::No_Mode)
       {
         DEBUG_ONCE("MOT_no_mode\n");
-        sleep(1);
+        sleep(10);
       }
-      prev_mode = _setmode;
 
       DEBUG_ONCE("MOT_init\n");
       if(motor_init())
         break;
     }
+    DEBUG_ONCE("MOT_mode\n");
     set_nfault(false);
     while(!_motor_state.is_enabled())
     {
       DEBUG_ONCE("MOT_wait_enable\n");
-      sleep(1);
+      sleep(5);
     }
 
-    DEBUG_ONCE("MOT_home\n");
-    home_motor();
+    DEBUG_ONCE("MOT_enable\n");
+    if(!enable_motor())
+    {
+      DEBUG_ONCE("MOT_enable_failed\n");
+      continue;
+    }
 
+    // {
+    //   int32_t angle = _foc_angle_sense.getAngle() * 1000.0;
+    //   int32_t target = _target * 1000.0;
+    //   printf("MOT A %d T %d\n", angle, target);
+    // }
+    if(_actmode == State402::OperationMode::Homing)
     {
-      int32_t angle = _foc_angle_sense.getAngle() * 1000.0;
-      int32_t target = _target * 1000.0;
-      printf("MOT A %d T %d\n", angle, target);
+      DEBUG_ONCE("MOT_home\n");
+      home_motor();
     }
-    DEBUG_ONCE("MOT_loop\n");
-    while(_motor_state.is_enabled() && _actmode == _setmode)
+    else
     {
-      _pfoc_motor->loopFOC();
-      _pfoc_motor->move(_target);
-      usleep(50);
+      DEBUG_ONCE("MOT_loop\n");
+      while(_motor_state.is_enabled() && _actmode == _setmode)
+      {
+        _pfoc_motor->loopFOC();
+        _pfoc_motor->move(_target);
+        usleep(50);
+      }
     }
-    _actmode = State402::No_Mode;
-    DEBUG_ONCE("MOT_disable\n");
-    _pfoc_motor->disable();
-    set_nfault(true);
+    if(!_motor_state.is_enabled())
+    {
+      DEBUG_ONCE("MOT_disable\n");
+      _pfoc_motor->disable();
+      set_nfault(true);
+    }
   }
 }

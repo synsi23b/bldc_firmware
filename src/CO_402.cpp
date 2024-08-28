@@ -65,15 +65,12 @@ void State402::update(uint16_t controlword, int8_t mode)
         printf("new mode %x -> %x\n", _mode, mode);
         _mode = static_cast<OperationMode>(mode);
         *_pmode = mode;
-        if(is_enabled() || _mode == OperationMode::No_Mode)
+        if (_mode_old != _mode)
         {
-          if (_mode_old != _mode)
-          {
-             printf("run mode switch");
-             // store the new mode as the current mode
-             _mode_old = _mode;
-             _cb_on_mode_switch(_mode);
-          }
+            printf("run mode switch\n");
+            // store the new mode as the current mode
+            _mode_old = _mode;
+            _cb_on_mode_switch(_mode);
         }
         // syn::CANopenNode::requestTPDO(_flagsPDO_stat_mode, 0);
         //_tpdo_state_mode.trigger();
@@ -312,11 +309,24 @@ void State402::set_target_reached(bool reached)
     uint16_t reached_bit = *_pstatusword & SW_Target_reached;
     if(reached && reached_bit == 0)
     {
-        set_clr_status_bit(SW_Target_reached, SW_Operation_mode_specific0);
+        set_clr_status_bit(SW_Target_reached, 0);
     }
     else if(!reached && reached_bit != 0)
     {
-        set_clr_status_bit(SW_Operation_mode_specific0, SW_Target_reached);
+        set_clr_status_bit(0, SW_Target_reached);
+    }
+}
+
+void State402::set_target_attained(bool attained)
+{
+    uint16_t attained_bit = *_pstatusword & SW_Operation_mode_specific0;
+    if(attained && attained_bit == 0)
+    {
+        set_clr_status_bit(SW_Operation_mode_specific0, 0);
+    }
+    else if(!attained && attained_bit != 0)
+    {
+        set_clr_status_bit(0, SW_Operation_mode_specific0);
     }
 }
 

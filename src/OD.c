@@ -123,7 +123,7 @@ OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
     .x1A01_TPDOMappingParameter = {
         .numberOfMappedApplicationObjectsInPDO = 0x02,
         .applicationObject1 = 0x606C0020,
-        .applicationObject2 = 0x40000020,
+        .applicationObject2 = 0x60770010,
         .applicationObject3 = 0x00000000,
         .applicationObject4 = 0x00000000,
         .applicationObject5 = 0x00000000,
@@ -195,12 +195,13 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x3081_motorZeroElectricAngle = -12345,
     .x3082_motorSensorOffset = 0,
     .x3500_storePidSettings = 0x00,
-    .x4000_effort = 0,
-    .x6098_homingMethod = 0,
+    .x6077_torqueActualValue = 0,
+    .x607C_homeOffset = 0,
+    .x6098_homingMethod = 1,
     .x60C2_interpolationTimePeriod = {
         .numberOfElements = 0x02
     },
-    .x6502_supportedDriveModes = 0x000000A5
+    .x6502_supportedDriveModes = 0x0000002D
 };
 
 
@@ -266,14 +267,15 @@ typedef struct {
     OD_obj_var_t o_3081_motorZeroElectricAngle;
     OD_obj_var_t o_3082_motorSensorOffset;
     OD_obj_var_t o_3500_storePidSettings;
-    OD_obj_var_t o_4000_effort;
     OD_obj_var_t o_6040_controlWord;
     OD_obj_var_t o_6041_statusWord;
     OD_obj_var_t o_6060_modesOfOperation;
     OD_obj_var_t o_6061_modesOfOperationDisplay;
     OD_obj_var_t o_6064_positionActualValue;
     OD_obj_var_t o_606C_velocityActualValue;
+    OD_obj_var_t o_6077_torqueActualValue;
     OD_obj_var_t o_607A_targetPosition;
+    OD_obj_var_t o_607C_homeOffset;
     OD_obj_var_t o_6081_profileVelocity;
     OD_obj_var_t o_6083_profileAcceleration;
     OD_obj_var_t o_6098_homingMethod;
@@ -1120,11 +1122,6 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
-    .o_4000_effort = {
-        .dataOrig = &OD_RAM.x4000_effort,
-        .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
-        .dataLength = 4
-    },
     .o_6040_controlWord = {
         .dataOrig = &OD_RAM.x6040_controlWord,
         .attribute = ODA_SDO_RW | ODA_RPDO | ODA_MB,
@@ -1155,8 +1152,18 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
         .dataLength = 4
     },
+    .o_6077_torqueActualValue = {
+        .dataOrig = &OD_RAM.x6077_torqueActualValue,
+        .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
+        .dataLength = 2
+    },
     .o_607A_targetPosition = {
         .dataOrig = &OD_RAM.x607A_targetPosition,
+        .attribute = ODA_SDO_RW | ODA_RPDO | ODA_MB,
+        .dataLength = 4
+    },
+    .o_607C_homeOffset = {
+        .dataOrig = &OD_RAM.x607C_homeOffset,
         .attribute = ODA_SDO_RW | ODA_RPDO | ODA_MB,
         .dataLength = 4
     },
@@ -1269,14 +1276,15 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x3081, 0x01, ODT_VAR, &ODObjs.o_3081_motorZeroElectricAngle, NULL},
     {0x3082, 0x01, ODT_VAR, &ODObjs.o_3082_motorSensorOffset, NULL},
     {0x3500, 0x01, ODT_VAR, &ODObjs.o_3500_storePidSettings, NULL},
-    {0x4000, 0x01, ODT_VAR, &ODObjs.o_4000_effort, NULL},
     {0x6040, 0x01, ODT_VAR, &ODObjs.o_6040_controlWord, NULL},
     {0x6041, 0x01, ODT_VAR, &ODObjs.o_6041_statusWord, NULL},
     {0x6060, 0x01, ODT_VAR, &ODObjs.o_6060_modesOfOperation, NULL},
     {0x6061, 0x01, ODT_VAR, &ODObjs.o_6061_modesOfOperationDisplay, NULL},
     {0x6064, 0x01, ODT_VAR, &ODObjs.o_6064_positionActualValue, NULL},
     {0x606C, 0x01, ODT_VAR, &ODObjs.o_606C_velocityActualValue, NULL},
+    {0x6077, 0x01, ODT_VAR, &ODObjs.o_6077_torqueActualValue, NULL},
     {0x607A, 0x01, ODT_VAR, &ODObjs.o_607A_targetPosition, NULL},
+    {0x607C, 0x01, ODT_VAR, &ODObjs.o_607C_homeOffset, NULL},
     {0x6081, 0x01, ODT_VAR, &ODObjs.o_6081_profileVelocity, NULL},
     {0x6083, 0x01, ODT_VAR, &ODObjs.o_6083_profileAcceleration, NULL},
     {0x6098, 0x01, ODT_VAR, &ODObjs.o_6098_homingMethod, NULL},

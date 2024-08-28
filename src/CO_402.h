@@ -107,6 +107,8 @@ public:
   // I checked this only for profiled position mode, (mode specific bits!!)
   void set_target_reached(bool reached);
 
+  void set_target_attained(bool attained);
+
   bool is_enabled()
   {
     return _state == InternalState::Operation_Enable;

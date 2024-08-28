@@ -103,8 +103,10 @@ private:
   static bool motor_init();
   // copy OD PID values
   static void motor_set_pid();
-  // run motor homeing if neccessary
-  static void home_motor();
+  // run motor homing if necessary
+  static bool enable_motor();
+  // run motor homing if necessary
+  static bool home_motor();
   // specify read angle function for SimpleFoc generic sensor
   static float read_as5048();
   // set or clear nfault, get nfault state
@@ -133,6 +135,7 @@ private:
   static int32_t angle_ramp;
   // nfault indicator LED
   static syn::Gpio _led_nfault;
+  static bool motor_initialized;
   // proces stack
   static uint32_t motor_stack[MOTOR_TASK_STACK_SIZE];
 };
