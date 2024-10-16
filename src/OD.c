@@ -110,11 +110,11 @@ OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
         .SYNCStartValue = 0x00
     },
     .x1A00_TPDOMappingParameter = {
-        .numberOfMappedApplicationObjectsInPDO = 0x03,
+        .numberOfMappedApplicationObjectsInPDO = 0x04,
         .applicationObject1 = 0x60410010,
         .applicationObject2 = 0x60610008,
         .applicationObject3 = 0x60640020,
-        .applicationObject4 = 0x00000000,
+        .applicationObject4 = 0x25000008,
         .applicationObject5 = 0x00000000,
         .applicationObject6 = 0x00000000,
         .applicationObject7 = 0x00000000,
@@ -189,11 +189,15 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x2072_torqued = 0,
     .x2073_torqueRamp = 0,
     .x2074_torqueLimit = 0,
+    .x2080_home_speed = 6000,
+    .x2081_home_torque_limit = 0x0384,
+    .x2082_home_limit_count = 0x0019,
+    .x2083_home_vel_pid_i = 0x00C8,
+    .x2500_coreTemperature = 0,
     .x3000_motorPoles = 0x07,
     .x3001_motorResistance = 0x0064,
     .x3080_motorSensorDirection = 0,
     .x3081_motorZeroElectricAngle = -12345,
-    .x3082_motorSensorOffset = 0,
     .x3500_storePidSettings = 0x00,
     .x6077_torqueActualValue = 0,
     .x607C_homeOffset = 0,
@@ -261,11 +265,15 @@ typedef struct {
     OD_obj_var_t o_2072_torqued;
     OD_obj_var_t o_2073_torqueRamp;
     OD_obj_var_t o_2074_torqueLimit;
+    OD_obj_var_t o_2080_home_speed;
+    OD_obj_var_t o_2081_home_torque_limit;
+    OD_obj_var_t o_2082_home_limit_count;
+    OD_obj_var_t o_2083_home_vel_pid_i;
+    OD_obj_var_t o_2500_coreTemperature;
     OD_obj_var_t o_3000_motorPoles;
     OD_obj_var_t o_3001_motorResistance;
     OD_obj_var_t o_3080_motorSensorDirection;
     OD_obj_var_t o_3081_motorZeroElectricAngle;
-    OD_obj_var_t o_3082_motorSensorOffset;
     OD_obj_var_t o_3500_storePidSettings;
     OD_obj_var_t o_6040_controlWord;
     OD_obj_var_t o_6041_statusWord;
@@ -1092,6 +1100,31 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
+    .o_2080_home_speed = {
+        .dataOrig = &OD_RAM.x2080_home_speed,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 2
+    },
+    .o_2081_home_torque_limit = {
+        .dataOrig = &OD_RAM.x2081_home_torque_limit,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 2
+    },
+    .o_2082_home_limit_count = {
+        .dataOrig = &OD_RAM.x2082_home_limit_count,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 2
+    },
+    .o_2083_home_vel_pid_i = {
+        .dataOrig = &OD_RAM.x2083_home_vel_pid_i,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 2
+    },
+    .o_2500_coreTemperature = {
+        .dataOrig = &OD_RAM.x2500_coreTemperature,
+        .attribute = ODA_SDO_R | ODA_TPDO,
+        .dataLength = 1
+    },
     .o_3000_motorPoles = {
         .dataOrig = &OD_RAM.x3000_motorPoles,
         .attribute = ODA_SDO_RW,
@@ -1111,11 +1144,6 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .dataOrig = &OD_RAM.x3081_motorZeroElectricAngle,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
-    },
-    .o_3082_motorSensorOffset = {
-        .dataOrig = &OD_RAM.x3082_motorSensorOffset,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 2
     },
     .o_3500_storePidSettings = {
         .dataOrig = &OD_RAM.x3500_storePidSettings,
@@ -1270,11 +1298,15 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x2072, 0x01, ODT_VAR, &ODObjs.o_2072_torqued, NULL},
     {0x2073, 0x01, ODT_VAR, &ODObjs.o_2073_torqueRamp, NULL},
     {0x2074, 0x01, ODT_VAR, &ODObjs.o_2074_torqueLimit, NULL},
+    {0x2080, 0x01, ODT_VAR, &ODObjs.o_2080_home_speed, NULL},
+    {0x2081, 0x01, ODT_VAR, &ODObjs.o_2081_home_torque_limit, NULL},
+    {0x2082, 0x01, ODT_VAR, &ODObjs.o_2082_home_limit_count, NULL},
+    {0x2083, 0x01, ODT_VAR, &ODObjs.o_2083_home_vel_pid_i, NULL},
+    {0x2500, 0x01, ODT_VAR, &ODObjs.o_2500_coreTemperature, NULL},
     {0x3000, 0x01, ODT_VAR, &ODObjs.o_3000_motorPoles, NULL},
     {0x3001, 0x01, ODT_VAR, &ODObjs.o_3001_motorResistance, NULL},
     {0x3080, 0x01, ODT_VAR, &ODObjs.o_3080_motorSensorDirection, NULL},
     {0x3081, 0x01, ODT_VAR, &ODObjs.o_3081_motorZeroElectricAngle, NULL},
-    {0x3082, 0x01, ODT_VAR, &ODObjs.o_3082_motorSensorOffset, NULL},
     {0x3500, 0x01, ODT_VAR, &ODObjs.o_3500_storePidSettings, NULL},
     {0x6040, 0x01, ODT_VAR, &ODObjs.o_6040_controlWord, NULL},
     {0x6041, 0x01, ODT_VAR, &ODObjs.o_6041_statusWord, NULL},

@@ -64,7 +64,10 @@
       project_type="Executable"
       target_reset_script="Reset();"
       target_script_file="$(ProjectDir)/stmbase/embos/stm32g431kbu3/STM32G4xx_Target.js" />
-    <configuration Name="Debug" debug_start_from_entry_point_symbol="No" />
+    <configuration
+      Name="Debug"
+      debug_start_from_entry_point_symbol="No"
+      linker_scanf_fp_enabled="Yes" />
     <folder
       Name="arduinofoc"
       exclude="examples;"
