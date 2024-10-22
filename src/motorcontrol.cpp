@@ -451,12 +451,14 @@ bool MotorTask::nfault_low()
 
 void MotorTask::set_motor_sensor_offset()
 {
-  float off = OD_RAM.x607C_homeOffset / 1000.0;
-  if(OD_RAM.x6098_homingMethod == 0 && _pfoc_motor->sensor_offset != off)
+  static int32_t offset = 0;
+
+  if(OD_RAM.x6098_homingMethod == 0 && OD_RAM.x3082_motorSensorOffset != offset)
   {
-    _pfoc_motor->sensor_offset = off;
+    offset = OD_RAM.x3082_motorSensorOffset;
+    _pfoc_motor->sensor_offset = float(offset) / 1000.0;
+    printf("Sensor offset %d\n", offset);
   }
-  printf("Sensor offset %d\n", int(_pfoc_motor->sensor_offset *1000.0));
 }
 
 bool MotorTask::home_motor()
@@ -511,9 +513,10 @@ bool MotorTask::home_motor()
             _pfoc_motor->loopFOC();
             _pfoc_motor->move(0.0);
             float off = OD_RAM.x607C_homeOffset / 1000.0;
+            float old_offset = _pfoc_motor->sensor_offset;
             _pfoc_motor->sensor_offset = 0.0;
             _pfoc_motor->sensor_offset = -(off - _pfoc_motor->shaftAngle());
-            printf("Home offset %d -> %d\n", OD_RAM.x607C_homeOffset, int(_pfoc_motor->sensor_offset *1000.0));
+            printf("offset %d -> %d\n", int(old_offset *1000.0), int(_pfoc_motor->sensor_offset *1000.0));
             // set reached to notify end of movement
             _motor_state.set_target_reached(true);
             ret = true;

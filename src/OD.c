@@ -198,7 +198,7 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x3001_motorResistance = 0x0064,
     .x3080_motorSensorDirection = 0,
     .x3081_motorZeroElectricAngle = -12345,
-    .x3500_storePidSettings = 0x00,
+    .x3082_motorSensorOffset = 0,
     .x6077_torqueActualValue = 0,
     .x607C_homeOffset = 0,
     .x6098_homingMethod = 1,
@@ -274,7 +274,7 @@ typedef struct {
     OD_obj_var_t o_3001_motorResistance;
     OD_obj_var_t o_3080_motorSensorDirection;
     OD_obj_var_t o_3081_motorZeroElectricAngle;
-    OD_obj_var_t o_3500_storePidSettings;
+    OD_obj_var_t o_3082_motorSensorOffset;
     OD_obj_var_t o_6040_controlWord;
     OD_obj_var_t o_6041_statusWord;
     OD_obj_var_t o_6060_modesOfOperation;
@@ -1137,7 +1137,7 @@ static CO_PROGMEM ODObjs_t ODObjs = {
     },
     .o_3080_motorSensorDirection = {
         .dataOrig = &OD_RAM.x3080_motorSensorDirection,
-        .attribute = ODA_SDO_RW,
+        .attribute = ODA_SDO_RW | ODA_TPDO,
         .dataLength = 1
     },
     .o_3081_motorZeroElectricAngle = {
@@ -1145,10 +1145,10 @@ static CO_PROGMEM ODObjs_t ODObjs = {
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_3500_storePidSettings = {
-        .dataOrig = &OD_RAM.x3500_storePidSettings,
-        .attribute = ODA_SDO_RW,
-        .dataLength = 1
+    .o_3082_motorSensorOffset = {
+        .dataOrig = &OD_RAM.x3082_motorSensorOffset,
+        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataLength = 4
     },
     .o_6040_controlWord = {
         .dataOrig = &OD_RAM.x6040_controlWord,
@@ -1307,7 +1307,7 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x3001, 0x01, ODT_VAR, &ODObjs.o_3001_motorResistance, NULL},
     {0x3080, 0x01, ODT_VAR, &ODObjs.o_3080_motorSensorDirection, NULL},
     {0x3081, 0x01, ODT_VAR, &ODObjs.o_3081_motorZeroElectricAngle, NULL},
-    {0x3500, 0x01, ODT_VAR, &ODObjs.o_3500_storePidSettings, NULL},
+    {0x3082, 0x01, ODT_VAR, &ODObjs.o_3082_motorSensorOffset, NULL},
     {0x6040, 0x01, ODT_VAR, &ODObjs.o_6040_controlWord, NULL},
     {0x6041, 0x01, ODT_VAR, &ODObjs.o_6041_statusWord, NULL},
     {0x6060, 0x01, ODT_VAR, &ODObjs.o_6060_modesOfOperation, NULL},

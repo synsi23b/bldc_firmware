@@ -94,6 +94,18 @@ public:
     _setmode = mode;
   }
 
+  static int32_t angle_zero_offset()
+  {
+    if (_pfoc_motor)
+    {//return sensor_direction*LPF_angle(sensor->getAngle()) - sensor_offset;
+      float meca = _foc_angle_sense.getMechanicalAngle();
+      if(_pfoc_motor->sensor_direction < 0)
+        meca = -meca;
+      return meca*1000.0;
+    }
+    return 0;
+  }
+
 private:
   // the foc update loop
   void run();

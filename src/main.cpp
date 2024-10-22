@@ -118,6 +118,15 @@ Zetta8k eeprom;
 // process potentially long running CAN tasks
 // wake up higher priority threads if neccessairy
 // can do application code after call to process
+
+#define EEPROM_LSS_STORE 0
+#define EEPROM_MOTOR_CFG 48
+// #define EEPROM_RESISTANCE_STORE 8
+// #define EEPROM_SENSOR_DIR_STORE 12
+// #define EEPROM_SENSOR_ZERO_STORE 16
+// #define EEPROM_SENSOR_OFFSET_STORE 20
+
+
 class CANopenApp : public syn::Thread
 {
 public:
@@ -139,8 +148,7 @@ public:
 
     // initialize eeprom and link with canopen
     eeprom.init(2, true);
-    syn::CANopenNode::init_lss_store(&eeprom, 0x0000);
-
+    syn::CANopenNode::init_lss_store(&eeprom, EEPROM_LSS_STORE);
     {
       // initialize node with address 0xff to put it into config mode
       // if there is a config found in the eeprom, it will load that instead.
@@ -152,12 +160,15 @@ public:
         printf("CAN init return %d\n", ret);
     }
 
+    eeprom_motor_params_load();
+
     // set heartbeat timer to 5000ms using CANopen node OD interface
     //OD_set_u16(OD_find(OD, 0x1017), 0, 5000, false);
 
     // link the motor OD command entries with the motor task
     MotorTask::init_state(&OD_RAM.x6041_statusWord, &OD_RAM.x6061_modesOfOperationDisplay);
     uint16_t counter = 0;
+    uint16_t counter_eeprom = 0;
     while (1)
     {
       syn::CANopenNode::process(led_gr, led_rd);
@@ -166,7 +177,56 @@ public:
         counter = 0;
         MotorTask::update_state();
       }
+      if(++counter_eeprom == 1000)
+      {
+        counter_eeprom = 0;
+        eeprom_motor_params_edit();
+      }
       syn::Thread::sleep(1);
+    }
+  }
+
+  static void eeprom_motor_params_load()
+  {
+    Zetta8k::Page page;
+    if(!eeprom.read_page(EEPROM_MOTOR_CFG, page) || (page.data.ui32[0] & 0xFFFFFF00) != 0x73657400)
+    {
+      printf("no cfg\n");
+      return;
+    }
+
+    OD_RAM.x3000_motorPoles = page.data.ui8[0];
+    OD_RAM.x3001_motorResistance = page.data.ui16[2];
+    OD_RAM.x3080_motorSensorDirection = page.data.ui16[3];
+    OD_RAM.x3081_motorZeroElectricAngle = page.data.ui32[2];
+    OD_RAM.x3082_motorSensorOffset = page.data.ui32[3];
+  }
+
+  static void eeprom_motor_params_edit()
+  {
+    if(OD_RAM.x1011_restoreDefaultParameters[3] == 0x64616F6C)
+    {
+      printf("restore\n");
+      OD_RAM.x1011_restoreDefaultParameters[3] = 1;
+      eeprom.write(EEPROM_MOTOR_CFG, 0);
+    }
+    if(OD_RAM.x1010_storeParameters[3] == 0x65766173)
+    {
+      printf("save\n");
+      OD_RAM.x1010_storeParameters[3] = 1;
+      // OD_RAM.x3000_motorPoles = page.ui8[0];
+      // OD_RAM.x3001_motorResistance = page.ui16[2];
+      // OD_RAM.x3080_motorSensorDirection = page.ui16[3];
+      // OD_RAM.x3081_motorZeroElectricAngle = page.ui32[2];
+      // OD_RAM.x3082_motorSensorOffset = page.ui32[3];
+      Zetta8k::Page page;
+      page.data.ui32[0] = 0x73657400 | OD_RAM.x3000_motorPoles;
+      page.data.ui16[2] = OD_RAM.x3001_motorResistance;
+      page.data.ui16[3] = OD_RAM.x3080_motorSensorDirection;
+      page.data.ui32[2] = OD_RAM.x3081_motorZeroElectricAngle;
+      //page.data.ui32[3] = OD_RAM.x3082_motorSensorOffset;
+      page.data.ui32[3] = MotorTask::angle_zero_offset();
+      eeprom.write_page(EEPROM_MOTOR_CFG, page);
     }
   }
 private:

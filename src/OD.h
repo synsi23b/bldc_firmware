@@ -16,7 +16,7 @@
 
         Created:      31/05/2024 10:00:00
         Created By:   
-        Modified:     15/10/2024 12:37:30
+        Modified:     22/10/2024 08:53:15
         Modified By:  
 
     Device Info:
@@ -236,7 +236,7 @@ typedef struct {
     uint16_t x3001_motorResistance;
     int8_t x3080_motorSensorDirection;
     int32_t x3081_motorZeroElectricAngle;
-    uint8_t x3500_storePidSettings;
+    int32_t x3082_motorSensorOffset;
     uint16_t x6040_controlWord;
     uint16_t x6041_statusWord;
     int8_t x6060_modesOfOperation;
@@ -337,7 +337,7 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H3001 &OD->list[57]
 #define OD_ENTRY_H3080 &OD->list[58]
 #define OD_ENTRY_H3081 &OD->list[59]
-#define OD_ENTRY_H3500 &OD->list[60]
+#define OD_ENTRY_H3082 &OD->list[60]
 #define OD_ENTRY_H6040 &OD->list[61]
 #define OD_ENTRY_H6041 &OD->list[62]
 #define OD_ENTRY_H6060 &OD->list[63]
@@ -418,7 +418,7 @@ extern OD_ATTR_OD OD_t *OD;
 #define OD_ENTRY_H3001_motorResistance &OD->list[57]
 #define OD_ENTRY_H3080_motorSensorDirection &OD->list[58]
 #define OD_ENTRY_H3081_motorZeroElectricAngle &OD->list[59]
-#define OD_ENTRY_H3500_storePidSettings &OD->list[60]
+#define OD_ENTRY_H3082_motorSensorOffset &OD->list[60]
 #define OD_ENTRY_H6040_controlWord &OD->list[61]
 #define OD_ENTRY_H6041_statusWord &OD->list[62]
 #define OD_ENTRY_H6060_modesOfOperation &OD->list[63]
