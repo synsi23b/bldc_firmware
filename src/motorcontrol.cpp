@@ -493,7 +493,7 @@ bool MotorTask::home_motor()
     sleep(100);
     int counter = 5000; // ~500ms minimum run time
     
-    _pfoc_motor->PID_velocity.I = OD_RAM.x2083_home_vel_pid_i;
+    _pfoc_motor->PID_velocity.I = OD_RAM.x2083_home_vel_pid_i / 1000.0;
     float target = OD_RAM.x2080_home_speed / 1000.0;
     uint16_t torque_limit_counter = 0;
     while(_motor_state.is_enabled() && _actmode == _setmode)
